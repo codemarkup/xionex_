@@ -2070,7 +2070,16 @@ html.is-motion-paused .ticker__dot::after {
   }
 
   .announcement__inner {
-    align-items: flex-start;
-    padding-block: 10px;
+    align-items: center;
+    padding-block: 8px;
+  }
+
+  .announcement__dot {
+    display: none;
+  }
+
+  .announcement__content {
+    gap: 4px 10px;
+    line-height: 1.4;
   }
 }
