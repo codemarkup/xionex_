@@ -1,0 +1,1003 @@
+/* ==========================================================================
+   Xionex Receive Page Styles (/css/receive.css)
+   - Reuses tokens.css, base.css, components.css, app.css
+   - Fonts: Sora (--font-display), IBM Plex Sans (--font-ui), IBM Plex Mono (--font-code)
+   - ONE frosted-glass focal surface: .recv-id-card (solid fallback via @supports not)
+   - Emerald/teal + champagne accents, faint grain, no purple, no neon glow
+   - >= 1100px: 2 columns (7 cols left: ID card + Request money; 5 cols right: Ways, Limits, Activity)
+   - < 1100px: stacked (ID card -> Request -> Activity -> Ways -> Limits)
+   ========================================================================== */
+
+body[data-page="receive"] .app-main {
+  padding-top: 12px;
+}
+
+.recv-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header caption & offline banner */
+.recv-caption {
+  margin: 0;
+  font-size: var(--type-body-s);
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+
+.recv-offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  border: var(--border-width) solid rgba(226, 179, 92, 0.32);
+  color: var(--color-text);
+  font-size: var(--type-body-s);
+}
+
+.recv-offline-banner[hidden] {
+  display: none;
+}
+
+.recv-offline-banner .icon {
+  color: var(--color-warning);
+  flex-shrink: 0;
+}
+
+/* Two-column layout at 1100px+ */
+.recv-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.recv-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 1099px) {
+  .recv-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .recv-col {
+    display: contents;
+  }
+
+  [data-recv-slot="idcard"] {
+    order: 1;
+  }
+  [data-recv-slot="request"] {
+    order: 2;
+  }
+  [data-recv-slot="incoming"] {
+    order: 3;
+  }
+  [data-recv-slot="ways"] {
+    order: 4;
+  }
+  [data-recv-slot="limits"] {
+    order: 5;
+  }
+}
+
+/* Standard layered card for non-focal panels */
+.recv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--color-s1);
+  border: var(--border-width) solid var(--color-border);
+  box-shadow: var(--shadow-inset-top);
+}
+
+.recv-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.recv-card__title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  letter-spacing: 0;
+}
+
+/* ==========================================================================
+   1. ID CARD — THE ONE FROSTED-GLASS FOCAL SURFACE
+   ========================================================================== */
+.recv-id-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    165deg,
+    rgba(22, 30, 38, 0.80) 0%,
+    rgba(13, 18, 24, 0.88) 100%
+  );
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: var(--border-width) solid var(--color-border-strong);
+  box-shadow: var(--shadow-inset-top), var(--shadow-card);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .recv-id-card {
+    background: var(--color-s2);
+  }
+}
+
+/* Subtle champagne corner sheen + faint grain */
+.recv-id-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(212, 184, 134, 0.08) 0%, transparent 48%),
+    radial-gradient(circle at 92% 100%, rgba(52, 211, 153, 0.07) 0%, transparent 46%);
+}
+
+.recv-id-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.recv-id-card__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.recv-id-card__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recv-id-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  line-height: 1.2;
+}
+
+.recv-id-card__name-accent {
+  color: var(--color-champagne);
+}
+
+.recv-id-card__sub {
+  margin: 0;
+  font-size: var(--type-body-s);
+  color: var(--color-text-muted);
+}
+
+/* Large Xionex ID display chip */
+.recv-xid-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(7, 10, 14, 0.64);
+  border: var(--border-width) solid rgba(212, 184, 134, 0.24);
+  max-width: 100%;
+}
+
+.recv-xid-hero__code {
+  font-family: var(--font-code);
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--color-text);
+  user-select: all;
+  line-height: 1.15;
+}
+
+.recv-xid-hero__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  border: 0;
+  background: rgba(52, 211, 153, 0.14);
+  color: var(--color-accent);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.recv-xid-hero__copy:hover {
+  background: rgba(52, 211, 153, 0.24);
+}
+
+.recv-xid-hero__copy:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.recv-clipboard-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-champagne);
+}
+
+.recv-clipboard-hint[hidden] {
+  display: none;
+}
+
+.recv-id-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.recv-id-card__shortcuts {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* QR side */
+.recv-id-card__qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.recv-qr-frame {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: #f8f9fa;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.recv-qr-frame svg {
+  display: block;
+  width: 168px;
+  height: 168px;
+  border-radius: 6px;
+}
+
+.recv-qr-caption {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+.recv-qr-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 180px;
+  min-height: 180px;
+  padding: 14px;
+  text-align: center;
+  border-radius: var(--radius-md);
+  background: var(--color-s2);
+  border: var(--border-width) dashed var(--color-border-strong);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 680px) {
+  .recv-id-card {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .recv-id-card__qr-wrap {
+    align-self: center;
+  }
+
+  .recv-xid-hero__code {
+    font-size: 1.2rem;
+  }
+}
+
+/* ==========================================================================
+   2. REQUEST MONEY PANEL (Collapsed by default, opens inline)
+   ========================================================================== */
+.recv-req-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.recv-req-bar__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.recv-req-bar__desc {
+  margin: 0;
+  font-size: var(--type-body-s);
+  color: var(--color-text-muted);
+}
+
+.recv-req-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.recv-req-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.recv-req-panel[hidden] {
+  display: none;
+}
+
+.recv-req-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.recv-req-panel__title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.recv-req-panel__title:focus {
+  outline: none;
+}
+
+.recv-req-panel__title:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.recv-req-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .recv-req-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.recv-req-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.recv-req-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: 10px;
+  align-items: start;
+}
+
+.recv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.recv-field__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recv-field__label {
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+}
+
+.recv-field__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.recv-field__counter {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.recv-field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-danger);
+  line-height: 1.35;
+}
+
+.recv-field__error[hidden] {
+  display: none;
+}
+
+.recv-field__error .icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.recv-expiry-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.recv-expiry-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  border: 0;
+  background: var(--color-s2);
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.recv-expiry-btn:hover {
+  background: var(--color-s3);
+  color: var(--color-text);
+}
+
+.recv-expiry-btn[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.recv-req-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-s2);
+}
+
+.recv-req-preview__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.recv-req-preview__qr {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: #f8f9fa;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.recv-req-preview__qr.is-updating {
+  opacity: 0.55;
+}
+
+.recv-req-preview__qr svg {
+  display: block;
+  width: 152px;
+  height: 152px;
+}
+
+.recv-tech-details {
+  width: 100%;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.recv-tech-details summary {
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  padding: 4px 0;
+}
+
+.recv-tech-details summary:hover {
+  color: var(--color-text);
+}
+
+.recv-tech-payload {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-s0);
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  color: var(--color-text);
+  word-break: break-all;
+  line-height: 1.4;
+}
+
+/* Created request result state */
+.recv-req-created {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-s2);
+}
+
+.recv-req-created__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.recv-req-created__ref {
+  font-family: var(--font-code);
+  font-size: 0.875rem;
+  color: var(--color-champagne);
+}
+
+.recv-req-created__body {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.recv-req-created__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.recv-req-created__amount {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.recv-req-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-s0);
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.recv-req-link-row__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recv-req-created__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   3. WAYS TO RECEIVE
+   ========================================================================== */
+.recv-ways-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recv-way-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.recv-way-item__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--color-s2);
+  color: var(--color-accent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.recv-way-item__title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+}
+
+.recv-way-item__desc {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.recv-discover-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.recv-discover-row__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+}
+
+.recv-info-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.recv-info-dot:hover {
+  background: var(--color-s2);
+  color: var(--color-text);
+}
+
+/* ==========================================================================
+   4. RECEIVE LIMITS
+   ========================================================================== */
+.recv-limits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.recv-limit-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-s2);
+}
+
+.recv-limit-stat__label {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.recv-limit-stat__val {
+  font-size: 0.9rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.recv-limit-bar {
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-s3);
+  overflow: hidden;
+}
+
+.recv-limit-bar__fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transition: width var(--dur-base) var(--ease-out);
+}
+
+.recv-limits-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   5. INCOMING ACTIVITY & REQUESTS
+   ========================================================================== */
+.recv-activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recv-activity-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-s2);
+  transition: background var(--dur-base) var(--ease-out);
+}
+
+.recv-activity-row.is-new {
+  animation: recv-row-flash 1.6s var(--ease-out);
+}
+
+@keyframes recv-row-flash {
+  0% {
+    background: rgba(52, 211, 153, 0.22);
+  }
+  100% {
+    background: var(--color-s2);
+  }
+}
+
+.recv-activity-row__left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.recv-activity-row__title {
+  font-size: 0.85rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recv-activity-row__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.recv-activity-row__ref {
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+  color: var(--color-champagne);
+}
+
+.recv-activity-row__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.recv-activity-row__amount {
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.recv-activity-row__amount--neutral {
+  color: var(--color-text);
+}
+
+.recv-activity-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recv-empty {
+  margin: 0;
+  padding: 18px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-s2);
+  text-align: center;
+  font-size: var(--type-body-s);
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   6. SKELETON LOADING SHIMMER
+   ========================================================================== */
+.recv-skel {
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    90deg,
+    var(--color-s2) 25%,
+    var(--color-s3) 50%,
+    var(--color-s2) 75%
+  );
+  background-size: 200% 100%;
+  animation: recv-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes recv-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.recv-skel-card {
+  height: 230px;
+}
+
+.recv-skel-card--sm {
+  height: 110px;
+}
+
+.recv-skel-card--md {
+  height: 170px;
+}
+
+/* Motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .recv-skel,
+  .recv-activity-row.is-new {
+    animation: none !important;
+  }
+  .recv-limit-bar__fill,
+  .recv-req-preview__qr {
+    transition: none !important;
+  }
+}
+
+[data-pause-animations="true"] .recv-skel,
+[data-pause-animations="true"] .recv-activity-row.is-new {
+  animation: none !important;
+}
+
+/* ==========================================================================
+   7. PRINT STYLESHEET (Shows ONLY QR, name and Xionex ID)
+   ========================================================================== */
+.recv-print-only {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .recv-print-only,
+  .recv-print-only * {
+    visibility: visible !important;
+  }
+
+  .recv-print-only {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    position: fixed;
+    inset: 0;
+    background: #ffffff;
+    color: #0b0f14;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .recv-print-only__name {
+    font-family: "Sora", sans-serif;
+    font-size: 24pt;
+    font-weight: 600;
+    margin: 0;
+    color: #0b0f14;
+  }
+
+  .recv-print-only__xid {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 18pt;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    margin: 0;
+    color: #0b0f14;
+  }
+
+  .recv-print-only__qr svg {
+    width: 260px;
+    height: 260px;
+  }
+
+  .recv-print-only__caption {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 11pt;
+    color: #4b5563;
+    margin: 0;
+  }
+}

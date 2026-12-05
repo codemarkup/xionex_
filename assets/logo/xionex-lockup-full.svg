@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 132" width="240" height="132" fill="none" role="img" aria-label="Xionex — Exchange made simple">
+  <defs>
+    <linearGradient id="xnx-full-top" gradientUnits="userSpaceOnUse" x1="94" y1="26" x2="139" y2="9">
+      <stop offset="0%" stop-color="#F4F1EA"/>
+      <stop offset="100%" stop-color="#3DDC97"/>
+    </linearGradient>
+    <linearGradient id="xnx-full-bot" gradientUnits="userSpaceOnUse" x1="94" y1="54" x2="138" y2="38">
+      <stop offset="0%" stop-color="#E6D3A3" stop-opacity="1"/>
+      <stop offset="58%" stop-color="#E6D3A3" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#E6D3A3" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(84 0)">
+    <path d="M10 26 H31 L50 12.8" stroke="url(#xnx-full-top)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="55,9.3 44.3,9.9 50.7,19.1" fill="#3DDC97"/>
+    <path d="M54 38 H33 L14 51.2" stroke="url(#xnx-full-bot)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="9,54.7 19.7,54.1 13.3,44.9" fill="#E6D3A3"/>
+  </g>
+  <g transform="translate(13 74)" stroke="#F4F1EA" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" fill="none">
+    <path d="M2 2 L18 22 M18 2 L2 22"/>
+    <path d="M44 2 V22"/>
+    <path d="M80 2 A10 10 0 1 0 80 22 A10 10 0 1 0 80 2 Z"/>
+    <path d="M116 22 V2 L132 22 V2"/>
+    <path d="M172 2 H158 V22 H172 M158 12 H170"/>
+    <path d="M196 2 L212 22 M212 2 L196 22"/>
+  </g>
+  <g transform="translate(26 114)" stroke="#F4F1EA" stroke-opacity="0.72" stroke-width="0.9" stroke-linecap="square" stroke-linejoin="miter" fill="none">
+    <!-- E X C H A N G E -->
+    <path d="M4.5 0 H0 V6 H4.5 M0 3 H3.8"/>
+    <path d="M10 0 L14.5 6 M14.5 0 L10 6"/>
+    <path d="M24.8 1 A3 3 0 1 0 24.8 5"/>
+    <path d="M30 0 V6 M34.8 0 V6 M30 3 H34.8"/>
+    <path d="M40 6 L42.5 0 L45 6 M40.9 4.1 H44.1"/>
+    <path d="M50 6 V0 L54.8 6 V0"/>
+    <path d="M64.8 1 A3 3 0 1 0 65 4 V3.2 H62.4"/>
+    <path d="M74.5 0 H70 V6 H74.5 M70 3 H73.8"/>
+    <!-- M A D E -->
+    <path d="M84 6 V0 L87 4 L90 0 V6"/>
+    <path d="M95 6 L97.5 0 L100 6 M95.9 4.1 H99.1"/>
+    <path d="M105 0 V6 H107.4 A3 3 0 0 0 107.4 0 Z"/>
+    <path d="M119.5 0 H115 V6 H119.5 M115 3 H118.8"/>
+    <!-- S I M P L E -->
+    <path d="M133.6 0.9 C133 0.2 130.3 0.1 129.8 1.2 C129.4 2.2 130.6 2.6 131.8 2.9 C133.2 3.2 134 3.8 133.7 4.9 C133.3 6.1 130.2 6.2 129.4 5.1"/>
+    <path d="M139.5 0 V6"/>
+    <path d="M145 6 V0 L148 4 L151 0 V6"/>
+    <path d="M156 6 V0 H158.8 A1.7 1.7 0 0 1 158.8 3.4 H156"/>
+    <path d="M166 0 V6 H170.2"/>
+    <path d="M179.5 0 H175 V6 H179.5 M175 3 H178.8"/>
+  </g>
+</svg>

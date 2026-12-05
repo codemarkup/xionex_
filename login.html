@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to your Xionex multi-currency wallet.">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <title>Sign in — Xionex</title>
+
+  <!-- Fonts: Sora (500/600/700), IBM Plex Sans (400/500/600), IBM Plex Mono (500) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Shared Stylesheets Only -->
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/auth.css">
+</head>
+<body>
+  <!-- Skip to Main Content -->
+  <a class="skip-link" href="#main-content" data-heuristic="H7">
+    Skip to main content
+  </a>
+
+  <!-- Shared Ambient Backdrop: Slow Emerald Aurora Mesh + Radial-Masked Perspective Grid -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-aurora"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <div class="auth-shell">
+    <!-- Row 1: Unified Header Bar (Desktop & Mobile) -->
+    <header class="auth-topbar" data-stagger-item>
+      <div class="auth-topbar__left">
+        <a class="auth-brand" href="./index.html" aria-label="Xionex home" data-heuristic="H4">
+          <span class="xionex-logo-slot" data-xionex-logo="lockup" data-logo-size="28" data-logo-decorative="true"></span>
+        </a>
+
+        <span class="champagne-badge auth-topbar__badge">Private FX</span>
+      </div>
+
+      <div class="auth-topbar__right">
+        <a class="auth-back-link" href="./index.html" data-heuristic="H3">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="m11 18-6-6 6-6"></path>
+          </svg>
+          Back to home
+        </a>
+      </div>
+    </header>
+
+    <!-- Row 2: Two-Panel Content Area (Fading 1px vertical hairline between panels) -->
+    <div class="auth-body">
+      <!-- Left Panel (Hidden below 900px width only) -->
+      <aside class="auth-aside" aria-label="Xionex overview and live rate">
+        <div class="auth-aside__hero" data-stagger-item>
+          <p class="auth-aside__statement" data-heuristic="H2">
+            Hold seven currencies.<br>
+            Send at the <em class="serif-em">real</em> rate.
+          </p>
+          <p class="auth-aside__sub">
+            Upfront fees, instant rails, zero spread.
+          </p>
+        </div>
+
+        <!-- Single Composed Visual Stage: Dotted Map Canvas + 3D Card + Bottom-Right Rate Card -->
+        <div class="auth-showcase" data-world-stage data-stagger-item>
+          <!-- Canvas Dotted World Map with Lahore -> Dubai -> London Arcs -->
+          <canvas
+            class="auth-map-canvas"
+            data-world-canvas
+            aria-hidden="true"
+          ></canvas>
+
+          <!-- Static SVG Fallback (shown only if canvas fails to render) -->
+          <svg
+            class="auth-map-fallback"
+            viewBox="0 0 600 320"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+            data-world-fallback
+            hidden
+          >
+            <defs>
+              <pattern id="xionex-fallback-dots" width="10" height="10" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.3" fill="#F4F1EA" fill-opacity="0.40"></circle>
+              </pattern>
+            </defs>
+            <rect width="600" height="320" fill="url(#xionex-fallback-dots)" opacity="0.55"></rect>
+            <path d="M500 100 Q450 68 410 132" fill="none" stroke="#3DDC97" stroke-width="1.4" stroke-dasharray="4 4"></path>
+            <path d="M410 132 Q368 62 330 48" fill="none" stroke="#3DDC97" stroke-width="1.4" stroke-dasharray="4 4"></path>
+            <path d="M500 100 Q415 24 330 48" fill="none" stroke="#3DDC97" stroke-width="1.2" stroke-dasharray="4 4"></path>
+            <circle cx="500" cy="100" r="3" fill="#E6D3A3"></circle>
+            <circle cx="410" cy="132" r="3" fill="#E6D3A3"></circle>
+            <circle cx="330" cy="48" r="3" fill="#E6D3A3"></circle>
+          </svg>
+
+          <div class="auth-stage-objects">
+            <!-- 3D Virtual Xionex Card (Left-centre, full height visible) -->
+            <div class="xcard-stage" data-tilt-stage aria-hidden="true">
+              <div class="xcard-float">
+                <div class="xcard" data-tilt-card>
+                  <div class="xcard__top">
+                    <span class="xcard__wordmark xionex-logo-slot" data-xionex-logo="lockup" data-logo-size="18" data-logo-decorative="true"></span>
+                    <span class="xcard__tier">Multi-Currency</span>
+                  </div>
+
+                  <div class="xcard__mid">
+                    <span class="xcard__chip"></span>
+                    <svg class="icon xcard__contactless" viewBox="0 0 24 24">
+                      <path d="M8.5 14.5a5 5 0 0 0 0-5"></path>
+                      <path d="M12 17a8.5 8.5 0 0 0 0-10"></path>
+                      <path d="M15.5 19.5a12 12 0 0 0 0-15"></path>
+                    </svg>
+                  </div>
+
+                  <p class="xcard__number">&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4829</p>
+
+                  <div class="xcard__bottom">
+                    <div class="xcard__meta-group">
+                      <span class="xcard__meta-label">Account</span>
+                      <span class="xcard__meta-val">DEMO MEMBER</span>
+                    </div>
+                    <div class="xcard__meta-group">
+                      <span class="xcard__meta-label">Valid thru</span>
+                      <span class="xcard__meta-val">09/29</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Frosted-Glass Live Rate Card (Right & slightly below card — Backdrop-filter #1) -->
+            <div
+              class="auth-rate-card glass-card"
+              data-auth-rate-card
+              data-heuristic="H1"
+              aria-label="Live USD to PKR mid-market rate"
+            >
+              <div class="auth-rate-card__top">
+                <span class="auth-rate-card__pair">
+                  <span data-auth-flag-from></span>
+                  <span>USD &rarr; PKR</span>
+                  <span data-auth-flag-to></span>
+                </span>
+                <span class="auth-rate-card__live">
+                  <span class="auth-rate-card__dot" aria-hidden="true"></span>
+                  <span data-auth-rate-status>Live</span>
+                </span>
+              </div>
+
+              <div class="auth-rate-card__body">
+                <div class="auth-rate-card__figure">
+                  <span class="auth-rate-card__prefix">1 USD =</span>
+                  <p class="auth-rate-card__value">
+                    <span data-auth-rate-value>278.45</span><span class="auth-rate-card__code">PKR</span>
+                  </p>
+                </div>
+
+                <svg
+                  class="auth-rate-card__spark"
+                  viewBox="0 0 180 40"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  data-auth-sparkline
+                ></svg>
+              </div>
+
+              <div class="auth-rate-card__meta">
+                <span class="auth-rate-card__delta auth-rate-card__delta--up" data-auth-rate-delta>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+                  <span>+0.04%</span>
+                </span>
+                <span data-auth-rate-updated>Updated 0s ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Panel: Centred Frosted-Glass Form Card -->
+      <main id="main-content" class="auth-main" tabindex="-1">
+        <!-- Frosted-Glass Form Card (Backdrop-filter #2 + 8s Emerald Border Beam) -->
+        <div class="auth-form-card glass-card" data-stagger-item>
+          <div class="border-beam" aria-hidden="true">
+            <div class="border-beam__runner"></div>
+          </div>
+
+          <div class="auth-header" data-stagger-item>
+            <h1 class="auth-header__title" data-heuristic="H2">
+              Welcome <em class="serif-em">back</em>
+            </h1>
+            <p class="auth-header__sub" data-heuristic="H2">
+              Sign in to your wallet.
+            </p>
+          </div>
+
+          <!-- Offline Banner (navigator.onLine — H1) -->
+          <div
+            class="alert-banner"
+            role="status"
+            data-offline-banner
+            data-heuristic="H1"
+            hidden
+          >
+            <div class="alert-banner__body">
+              <svg class="icon icon--sm alert-banner__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3 2 20h20L12 3Z"></path>
+                <path d="M12 9v4"></path>
+                <path d="M12 17h.01"></path>
+              </svg>
+              <span>You appear to be offline. Reconnect to sign in.</span>
+            </div>
+          </div>
+
+          <!-- Lockout Countdown Banner (H1, H9) -->
+          <div
+            class="alert-banner alert-banner--error"
+            role="alert"
+            data-lockout-banner
+            data-heuristic="H1"
+            hidden
+          >
+            <div class="alert-banner__body">
+              <svg class="icon icon--sm alert-banner__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+              <span data-lockout-text data-heuristic="H9">
+                Too many failed sign-in attempts. Wait 30s before trying again.
+              </span>
+            </div>
+          </div>
+
+          <!-- Error Summary (role="alert", receives focus on failed submit — H9) -->
+          <div
+            class="error-summary"
+            role="alert"
+            tabindex="-1"
+            data-error-summary
+            data-heuristic="H9"
+            hidden
+          >
+            <svg class="icon error-summary__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 8v4"></path>
+              <path d="M12 16h.01"></path>
+            </svg>
+            <div class="error-summary__content">
+              <p class="error-summary__title" data-error-summary-title>Could not sign in</p>
+              <p class="error-summary__text" data-error-summary-text></p>
+            </div>
+          </div>
+
+          <!-- Brief "Signed in" Success State (H1) -->
+          <div
+            class="status-banner"
+            role="status"
+            aria-live="polite"
+            data-signin-success
+            data-heuristic="H1"
+            hidden
+          >
+            <svg class="icon status-banner__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span><strong>Signed in.</strong> Redirecting to your wallet&hellip;</span>
+          </div>
+
+          <!-- Sign-In Form -->
+          <form class="auth-form" novalidate data-login-form data-heuristic="H4">
+            <!-- Email Field -->
+            <div class="field" data-stagger-item>
+              <label for="signin-email" class="field__label" data-heuristic="H6">
+                <span>Email</span>
+              </label>
+              <input
+                id="signin-email"
+                class="input"
+                type="email"
+                name="email"
+                autocomplete="email"
+                autofocus
+                required
+                placeholder="name@domain.com"
+                aria-describedby="signin-email-error"
+                data-login-email
+                data-heuristic="H5"
+              >
+              <p
+                id="signin-email-error"
+                class="field__feedback field__feedback--error"
+                role="alert"
+                data-email-error
+                data-heuristic="H9"
+                hidden
+              >
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 8v4"></path>
+                  <path d="M12 16h.01"></path>
+                </svg>
+                <span data-email-error-text></span>
+              </p>
+            </div>
+
+            <!-- Password Field -->
+            <div class="field" data-stagger-item>
+              <label for="signin-password" class="field__label" data-heuristic="H6">
+                <span>Password</span>
+              </label>
+              <div class="password-field">
+                <input
+                  id="signin-password"
+                  class="input"
+                  type="password"
+                  name="password"
+                  autocomplete="current-password"
+                  required
+                  placeholder="Enter your password"
+                  aria-describedby="signin-password-error signin-caps-warning"
+                  data-login-password
+                  data-heuristic="H4"
+                >
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--icon password-field__toggle"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                  data-toggle-password
+                  data-heuristic="H3"
+                >
+                  <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Caps Lock Warning (H1) -->
+              <p
+                id="signin-caps-warning"
+                class="field__feedback field__feedback--warning"
+                role="status"
+                data-caps-warning
+                data-heuristic="H1"
+                hidden
+              >
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3 2 20h20L12 3Z"></path>
+                  <path d="M12 9v4"></path>
+                  <path d="M12 17h.01"></path>
+                </svg>
+                <span>Caps Lock is on. Passwords are case-sensitive.</span>
+              </p>
+
+              <!-- Password Inline Error (H9) -->
+              <p
+                id="signin-password-error"
+                class="field__feedback field__feedback--error"
+                role="alert"
+                data-password-error
+                data-heuristic="H9"
+                hidden
+              >
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 8v4"></path>
+                  <path d="M12 16h.01"></path>
+                </svg>
+                <span data-password-error-text></span>
+              </p>
+            </div>
+
+            <!-- Remember Me (Unchecked by default) + Forgot Password -->
+            <div class="auth-form__row" data-stagger-item>
+              <label class="checkbox" data-heuristic="H6">
+                <input
+                  type="checkbox"
+                  class="checkbox__input"
+                  name="remember"
+                  data-remember-email
+                >
+                <span>Remember me</span>
+              </label>
+
+              <a
+                class="auth-link"
+                href="#reset-password"
+                data-forgot-password
+                data-heuristic="H10"
+              >
+                Forgot password?
+              </a>
+            </div>
+
+            <!-- Single Primary Action (H8, Spinner H1) -->
+            <div data-stagger-item>
+              <button
+                type="submit"
+                class="btn btn--primary btn--lg btn--full"
+                data-login-submit
+                data-heuristic="H8"
+              >
+                <span
+                  class="btn__spinner"
+                  data-login-spinner
+                  data-heuristic="H1"
+                  hidden
+                  aria-hidden="true"
+                ></span>
+                <span data-login-submit-label>Sign in</span>
+              </button>
+            </div>
+          </form>
+
+          <p class="auth-switch" data-stagger-item>
+            New to Xionex?
+            <a class="auth-link" href="./signup.html">Create an account</a>
+          </p>
+
+          <!-- Ghost "Use demo account" Button + Quiet Demo Mode Notice -->
+          <div class="auth-demo-bar" data-stagger-item>
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
+              data-fill-demo
+            >
+              <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                <path d="m10 17 5-5-5-5"></path>
+                <path d="M15 12H3"></path>
+              </svg>
+              Use demo account
+            </button>
+            <p class="auth-demo-notice" data-heuristic="H2">
+              Demo mode: no real accounts or money.
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Row 3: Single Unified Full-Width Footer (Shared Baseline & Top Hairline) -->
+    <footer class="auth-footer" aria-label="Authentication footer">
+      <div class="auth-footer__left">
+        <span>Lahore &middot; Dubai &middot; London</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>Mid-market desk</span>
+      </div>
+      <div class="auth-footer__right">
+        <span>&copy; 2026 Xionex</span>
+        <div class="auth-footer__links" data-heuristic="H10">
+          <a class="auth-footer__link" href="./index.html#help">Help</a>
+          <span aria-hidden="true">&middot;</span>
+          <a class="auth-footer__link" href="mailto:support@xionex.com">support@xionex.com</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Live Region -->
+  <div
+    class="toast-region"
+    id="toast-region"
+    role="region"
+    aria-label="Notifications"
+    aria-live="polite"
+    aria-atomic="false"
+  ></div>
+
+  <!-- Shared Vanilla JS Modules -->
+  <script defer src="./js/shared/logo.js"></script>
+  <script defer src="./js/config/currencies.js"></script>
+  <script defer src="./js/rates.js"></script>
+  <script defer src="./js/ui.js"></script>
+  <script defer src="./js/fx.js"></script>
+  <script defer src="./js/auth.js"></script>
+</body>
+</html>

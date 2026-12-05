@@ -1,0 +1,470 @@
+/* ==========================================================================
+   Xionex Base Styles
+   Reset, typography defaults, accessibility helpers, and layout utilities.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  font-optical-sizing: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-ink);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--type-body);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-body-leading);
+  letter-spacing: 0;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body.is-scroll-locked {
+  overflow: hidden;
+}
+
+/* Global Tactile Film-Grain Overlay (4% opacity, non-interactive) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  background-image: var(--grain-image);
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  opacity: var(--grain-opacity);
+  pointer-events: none;
+}
+
+/* Champagne Emphasis Accent (Same Sora Display Font, Same Weight, No Italic) */
+.serif-em,
+.accent-champagne {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: inherit;
+  font-size: 1em;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: var(--color-champagne);
+}
+
+/* Shared Ambient Background: Single-Hue Emerald/Teal Aurora + Perspective Grid */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-aurora {
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(
+      52% 48% at 14% 12%,
+      rgba(61, 220, 151, 0.16) 0%,
+      rgba(31, 163, 122, 0.06) 44%,
+      transparent 74%
+    ),
+    radial-gradient(
+      46% 42% at 84% 78%,
+      rgba(20, 118, 96, 0.14) 0%,
+      rgba(13, 66, 58, 0.05) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      38% 36% at 48% 36%,
+      rgba(31, 163, 122, 0.10) 0%,
+      transparent 70%
+    );
+  transform-origin: center;
+  animation: xionex-aurora-drift 40s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.ambient-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(900px) rotateX(48deg) translateY(-12%) scale(1.35);
+  transform-origin: 50% 0%;
+  mask-image: radial-gradient(ellipse 72% 64% at 38% 28%, #000 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 64% at 38% 28%, #000 10%, transparent 78%);
+  opacity: 0.8;
+}
+
+@keyframes xionex-aurora-drift {
+  0% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2.5%, -2%, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-2%, 2.5%, 0) scale(1.02);
+  }
+}
+
+/* Staggered Load Reveal Utility */
+[data-stagger-item] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+[data-stagger-item].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-aurora {
+    animation: none;
+  }
+
+  [data-stagger-item] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html.is-motion-paused .ambient-aurora {
+  animation: none;
+}
+
+html.is-motion-paused [data-stagger-item] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Media & Interactive Defaults */
+img,
+picture,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Typography Hierarchy */
+h1,
+h2,
+h3,
+h4,
+.display-xl,
+.display-l,
+.display-m {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+h1,
+.h1,
+.display-xl {
+  font-size: var(--type-display-xl-size);
+  font-weight: var(--type-display-xl-weight);
+  line-height: var(--type-display-xl-leading);
+  letter-spacing: var(--type-display-xl-tracking);
+}
+
+h2,
+.h2,
+.display-l {
+  font-size: var(--type-display-l-size);
+  font-weight: var(--type-display-l-weight);
+  line-height: var(--type-display-l-leading);
+  letter-spacing: var(--type-display-l-tracking);
+}
+
+h3,
+.h3,
+.display-m {
+  font-size: var(--type-display-m-size);
+  font-weight: var(--type-display-m-weight);
+  line-height: var(--type-display-m-leading);
+  letter-spacing: var(--type-display-m-tracking);
+}
+
+h4,
+.h4 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--type-display-m-tracking);
+}
+
+.body-l {
+  font-family: var(--font-ui);
+  font-size: var(--type-body-l);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-body-leading);
+  color: var(--color-text-muted);
+}
+
+.body-s {
+  font-family: var(--font-ui);
+  font-size: var(--type-caption);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-body-leading);
+  color: var(--color-text-muted);
+}
+
+/* Tabular Figures Utility (IBM Plex Sans / Current Font, Never Monospace) */
+.num,
+.numeric {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Code / Identifiers ONLY (XN-000024, •••• 0024, OTP boxes, inline code) */
+.code,
+.mono {
+  font-family: var(--font-code);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: var(--type-numeric-weight);
+}
+
+/* Widget & Section Sub-titles (Sentence-case IBM Plex Sans 600, muted-strong) */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-ui);
+  font-size: var(--type-widget-title-size);
+  font-weight: var(--type-widget-title-weight);
+  line-height: var(--leading-snug);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-text-muted-strong);
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.text-accent {
+  color: var(--color-accent);
+}
+
+.text-error {
+  color: var(--color-error);
+}
+
+.text-warning {
+  color: var(--color-warning);
+}
+
+/* Inline SVG Icon Standard (1.5px stroke) */
+.icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon--sm {
+  width: 16px;
+  height: 16px;
+}
+
+.icon--lg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Focus Management — High-Contrast Accessible Rings */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Skip to Content Link */
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-skip);
+  padding: 10px var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  transform: translateY(-200%);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline-color: var(--color-text);
+}
+
+/* Screen-Reader Only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Layout Utilities */
+.container {
+  width: 100%;
+  max-width: calc(var(--container-max) + (var(--container-gutter) * 2));
+  margin-inline: auto;
+  padding-inline: var(--container-gutter);
+}
+
+.section {
+  padding-block: var(--section-rhythm);
+  scroll-margin-top: calc(var(--navbar-height) + var(--space-3));
+}
+
+.section--bordered {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.divider {
+  height: var(--border-width);
+  width: 100%;
+  border: 0;
+  background-color: var(--color-border);
+  margin: 0;
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stack--sm {
+  gap: var(--space-1);
+}
+
+.stack--lg {
+  gap: var(--space-4);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Reduced Motion & User "Pause Animations" Safeguard */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html.is-motion-paused {
+  scroll-behavior: auto;
+}
+
+html.is-motion-paused *,
+html.is-motion-paused *::before,
+html.is-motion-paused *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

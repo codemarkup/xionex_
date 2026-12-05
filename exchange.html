@@ -1,0 +1,624 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Convert between seven currencies at the live mid-market rate with Xionex.">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <title>Exchange — Xionex Wallet</title>
+
+  <!-- Fonts: Sora (500/600/700), IBM Plex Sans (400/500/600), IBM Plex Mono (500) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Shared Stylesheets + Exchange Styles -->
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/app.css">
+  <link rel="stylesheet" href="./css/send.css">
+  <link rel="stylesheet" href="./css/exchange.css">
+</head>
+<body data-page="exchange">
+  <!-- Skip to Main Content -->
+  <a class="skip-link" href="#main-content" data-heuristic="H7">
+    Skip to main content
+  </a>
+
+  <!-- Very Faint Calmer Aurora Backdrop -->
+  <div class="ambient-canvas ambient-canvas--calm" aria-hidden="true">
+    <div class="ambient-aurora"></div>
+  </div>
+
+  <!-- Shared App Shell (100dvh, only .app-main scrolls) -->
+  <div class="app-shell" data-app-shell data-heuristic="H8">
+    <!-- Left Sidebar (Exchange Active) -->
+    <aside class="app-sidebar" aria-label="Workspace sidebar">
+      <div class="app-sidebar__head">
+        <a class="app-brand" href="./dashboard.html" aria-label="Xionex wallet home" data-heuristic="H4">
+          <span class="xionex-logo-slot app-brand__lockup" data-xionex-logo="lockup" data-logo-size="26" data-logo-decorative="true"></span>
+          <span class="xionex-logo-slot app-brand__mark-only" data-xionex-logo="mark" data-logo-size="26" data-logo-decorative="true"></span>
+        </a>
+
+        <button
+          type="button"
+          class="btn btn--ghost btn--icon app-sidebar__toggle"
+          aria-label="Collapse sidebar"
+          aria-expanded="true"
+          data-sidebar-toggle
+          data-tooltip="Collapse sidebar"
+          data-heuristic="H3"
+        >
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Primary App Navigation (Identical order on every app page — H4, H6) -->
+      <nav class="app-nav" aria-label="Primary app navigation" data-heuristic="H4">
+        <ul class="app-nav__list" data-heuristic="H6">
+          <li>
+            <a class="app-nav__link" href="./dashboard.html" data-app-nav="home">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5"></path>
+                <path d="M5 9.5V20h14V9.5"></path>
+              </svg>
+              <span class="app-nav__label">Home</span>
+            </a>
+          </li>
+          <li>
+            <a class="app-nav__link" href="./send.html" data-app-nav="send">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
+              <span class="app-nav__label">Send</span>
+            </a>
+          </li>
+          <li>
+            <a class="app-nav__link" href="./receive.html" data-app-nav="receive">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="m19 12-7 7-7-7"></path>
+              </svg>
+              <span class="app-nav__label">Receive</span>
+            </a>
+          </li>
+          <li>
+            <a class="app-nav__link" href="./exchange.html" aria-current="page" data-app-nav="exchange">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 16V4m0 0-3 3m3-3 3 3"></path>
+                <path d="M17 8v12m0 0 3-3m-3 3-3-3"></path>
+              </svg>
+              <span class="app-nav__label">Exchange</span>
+            </a>
+          </li>
+          <li>
+            <a class="app-nav__link" href="./withdraw.html" data-app-nav="withdraw">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 19V5"></path>
+                <path d="m5 12 7-7 7 7"></path>
+                <path d="M4 21h16"></path>
+              </svg>
+              <span class="app-nav__label">Withdraw</span>
+            </a>
+          </li>
+          <li>
+            <a class="app-nav__link" href="./profile.html" data-app-nav="profile">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"></path>
+              </svg>
+              <span class="app-nav__label">Profile</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Sidebar Footer: Support + Always-Visible Sign Out -->
+      <div class="app-sidebar__foot">
+        <div class="app-sidebar__actions">
+          <a class="app-sidebar__action" href="./support.html" data-app-nav="support" data-heuristic="H10">
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M9.5 9.5a2.5 2.5 0 0 1 5 .8c0 1.7-2.5 2-2.5 3.7"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+            <span class="app-sidebar__action-label">Support</span>
+          </a>
+
+          <button
+            type="button"
+            class="app-sidebar__action app-sidebar__action--danger"
+            data-sign-out-trigger
+            data-heuristic="H3"
+          >
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <path d="m16 17 5-5-5-5"></path>
+              <path d="M21 12H9"></path>
+            </svg>
+            <span class="app-sidebar__action-label">Sign out</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Workspace Frame -->
+    <div class="app-frame">
+      <!-- Top Bar (Title + Live Dot, Search Pill, Bell, Avatar ONLY) -->
+      <header class="app-topbar">
+        <div class="app-topbar__left">
+          <a class="app-brand app-topbar__mobile-brand" href="./dashboard.html" aria-label="Xionex home">
+            <span class="xionex-logo-slot" data-xionex-logo="mark" data-logo-size="26" data-logo-decorative="true"></span></a>
+          <div class="app-topbar__title-group">
+            <span class="app-topbar__title">Exchange</span>
+          </div>
+        </div>
+
+        <div class="app-topbar__right">
+          <button
+            type="button"
+            class="app-search-btn"
+            aria-label="Search or jump to (Ctrl+K)"
+            data-palette-open
+            data-heuristic="H7"
+          >
+            <span class="app-search-btn__left">
+              <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+              </svg>
+              <span class="app-search-btn__text">Search or jump to&hellip;</span>
+            </span>
+            <span class="app-search-btn__hint" aria-hidden="true">Ctrl K</span>
+          </button>
+
+          <!-- Notifications Bell -->
+          <div class="app-popover-wrap" data-popover-root="notifications">
+            <button
+              type="button"
+              class="bell-btn"
+              aria-label="Notifications"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="notifications-menu"
+              data-popover-trigger="notifications"
+              data-heuristic="H1"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="bell-btn__badge" data-notif-badge hidden>0</span>
+            </button>
+
+            <div
+              id="notifications-menu"
+              class="popover-menu popover-menu--notifications"
+              role="region"
+              aria-label="Notifications"
+              data-popover-menu="notifications"
+              hidden
+            >
+              <div class="popover-menu__head">
+                <span class="popover-menu__title">Notifications</span>
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--sm"
+                  style="min-height: 24px; padding: 0 6px;"
+                  data-mark-all-read
+                >
+                  Mark all read
+                </button>
+              </div>
+              <div class="popover-menu__list" data-notif-list></div>
+            </div>
+          </div>
+
+          <!-- Avatar Menu -->
+          <div class="app-popover-wrap" data-popover-root="avatar">
+            <button
+              type="button"
+              class="avatar-btn"
+              aria-label="Account menu"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="avatar-menu"
+              data-popover-trigger="avatar"
+              data-heuristic="H6"
+            >
+              <span class="avatar-btn__circle" data-user-initials>DU</span>
+              <span class="avatar-btn__name" data-user-short-name>Demo User</span>
+            </button>
+
+            <div
+              id="avatar-menu"
+              class="popover-menu"
+              role="menu"
+              data-popover-menu="avatar"
+              hidden
+            >
+              <div class="popover-menu__head">
+                <span class="popover-menu__title" data-user-email-label>demo@xionex.com</span>
+              </div>
+              <div class="popover-menu__list">
+                <a class="popover-menu__item" role="menuitem" href="./profile.html">
+                  <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"></path>
+                  </svg>
+                  Profile
+                </a>
+                <a class="popover-menu__item" role="menuitem" href="./support.html" data-heuristic="H10">
+                  <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 16v-4"></path>
+                    <path d="M12 8h.01"></path>
+                  </svg>
+                  Help
+                </a>
+                <button
+                  type="button"
+                  class="popover-menu__item"
+                  role="menuitem"
+                  data-modal-open="#shortcuts-modal"
+                  data-heuristic="H10"
+                >
+                  <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="6" width="18" height="12" rx="2"></rect>
+                    <path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"></path>
+                  </svg>
+                  Keyboard shortcuts
+                </button>
+                <div class="popover-menu__divider" role="separator"></div>
+                <button
+                  type="button"
+                  class="popover-menu__item popover-menu__item--danger"
+                  role="menuitem"
+                  data-sign-out-trigger
+                  data-heuristic="H3"
+                >
+                  <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <path d="m16 17 5-5-5-5"></path>
+                    <path d="M21 12H9"></path>
+                  </svg>
+                  Sign out
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Main Workspace (Only this element scrolls) -->
+      <main id="main-content" class="app-main" tabindex="-1">
+        <div class="app-content exchange-page">
+          <!-- Page Caption (Top-bar holds the page title; no duplicate heading) -->
+          <div class="exchange-header">
+            <p class="exchange-header__caption" data-heuristic="H2">Mid-market rate &middot; no hidden spread</p>
+          </div>
+
+          <!-- Initial Shimmer Skeleton (600-900ms — H1) -->
+          <div class="exchange-grid" data-ex-skeleton aria-busy="true" aria-label="Loading exchange desk" data-heuristic="H1">
+            <div class="ex-col-left">
+              <div class="ex-skel-slot">
+                <div class="widget-skeleton" style="min-height: 390px;">
+                  <span class="skeleton" style="width: 240px; height: 24px;"></span>
+                  <span class="skeleton" style="width: 100%; height: 112px;"></span>
+                  <span class="skeleton" style="width: 100%; height: 112px;"></span>
+                  <span class="skeleton" style="width: 140px; height: 40px; align-self: flex-end;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="ex-col-right">
+              <div class="ex-skel-slot">
+                <div class="widget-skeleton" style="min-height: 310px;">
+                  <span class="skeleton" style="width: 150px; height: 18px;"></span>
+                  <span class="skeleton" style="width: 100%; height: 22px;"></span>
+                  <span class="skeleton" style="width: 100%; height: 22px;"></span>
+                  <span class="skeleton" style="width: 85%; height: 22px;"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Column Workspace (Left: Converter -> Chart; Right: Summary -> Alerts -> Recent; <1100px: Converter -> Summary -> Chart -> Alerts -> Recent) -->
+          <div class="exchange-grid" data-ex-grid hidden>
+            <div class="ex-col-left">
+              <div class="ex-slot" data-ex-slot="converter"></div>
+              <div class="ex-slot" data-ex-slot="chart"></div>
+            </div>
+            <div class="ex-col-right">
+              <div class="ex-slot" data-ex-slot="summary"></div>
+              <div class="ex-slot" data-ex-slot="alerts"></div>
+              <div class="ex-slot" data-ex-slot="recent"></div>
+            </div>
+          </div>
+
+          <footer class="app-demo-footer" aria-label="Demo environment notice">
+            <span data-heuristic="H2">Demo data: no real money</span>
+            <span>Simulated mid-market history &amp; conversions &middot; Local workspace storage</span>
+          </footer>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Collapsible Bottom Strip Summary (< 1100px, never covers primary button) -->
+  <div class="ex-mobile-summary" data-ex-mobile-summary>
+    <div class="send-mobile-summary__bar">
+      <span class="num" style="font-size:var(--type-body-s); font-weight:600;" data-ex-mobile-total>Enter amount</span>
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm"
+        aria-expanded="false"
+        data-ex-mobile-toggle
+      >
+        Details
+      </button>
+    </div>
+    <div class="send-mobile-summary__drawer" data-ex-mobile-drawer hidden></div>
+  </div>
+
+  <!-- ================= ADD MONEY MODAL (Inline Recovery — H3, H4, H5, H9) ================= -->
+  <div
+    id="add-money-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="add-money-title"
+    data-heuristic="H4"
+    hidden
+  >
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="add-money-title" class="modal__title">Add money</h2>
+        <button
+          type="button"
+          class="btn btn--ghost btn--icon"
+          aria-label="Close Add money dialog"
+          data-modal-close
+          data-heuristic="H3"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form novalidate data-add-money-form>
+        <div class="modal__body" style="display:flex; flex-direction:column; gap:14px;">
+          <p class="text-muted" style="font-size: var(--type-caption);">
+            Demo mode: credit simulated funds to any currency wallet and continue your exchange.
+          </p>
+          <div class="field">
+            <label for="add-money-currency" class="field__label"><span>Wallet</span></label>
+            <select id="add-money-currency" class="select" data-add-currency></select>
+          </div>
+          <div class="field">
+            <label for="add-money-amount" class="field__label">
+              <span>Amount</span>
+              <span class="num text-muted" style="font-size:0.75rem;">Min 1 &middot; Max 1,000,000</span>
+            </label>
+            <input
+              id="add-money-amount"
+              class="input num"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value="500"
+              aria-describedby="add-money-error"
+              data-add-amount
+              data-heuristic="H5"
+            >
+            <p
+              id="add-money-error"
+              class="field__feedback field__feedback--error"
+              role="alert"
+              data-add-error
+              data-heuristic="H9"
+              hidden
+            ></p>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button type="button" class="btn btn--secondary btn--sm" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn--primary btn--sm" data-add-submit>
+            <span class="btn__spinner" data-add-spinner hidden aria-hidden="true"></span>
+            <span data-add-submit-label>Add demo money</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= COMMAND PALETTE (Ctrl+K) ================= -->
+  <div
+    id="command-palette"
+    class="palette-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Command palette"
+    data-palette
+    data-heuristic="H6"
+    hidden
+  >
+    <div class="palette">
+      <div class="palette__search-row">
+        <svg class="icon icon--sm text-muted" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input
+          type="text"
+          class="palette__input"
+          placeholder="Search actions or pages…"
+          aria-label="Search commands"
+          autocomplete="off"
+          data-palette-input
+        >
+        <span class="kbd" aria-hidden="true">Esc</span>
+      </div>
+      <div class="palette__list" role="listbox" aria-label="Commands" data-palette-list></div>
+      <div class="palette__foot">
+        <span>&uarr;&darr; navigate &middot; Enter select</span>
+        <span>Ctrl K</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SESSION EXPIRY MODAL ================= -->
+  <div
+    id="session-expiry-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="expiry-modal-title"
+    data-expiry-modal
+    data-heuristic="H9"
+    hidden
+  >
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="expiry-modal-title" class="modal__title">Session expiring soon</h2>
+        <span class="expiry-countdown" data-expiry-countdown data-heuristic="H1">60s</span>
+      </div>
+      <div class="modal__body">
+        <p>
+          You'll be signed out in <strong class="num" data-expiry-seconds>60</strong> seconds due to inactivity. Press <span class="kbd">Esc</span> or choose <strong>Stay signed in</strong> to keep working.
+        </p>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--secondary btn--sm" data-expiry-signout>Sign out</button>
+        <button type="button" class="btn btn--primary btn--sm" data-expiry-stay>Stay signed in</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SIGN-OUT CONFIRMATION MODAL ================= -->
+  <div
+    id="signout-confirm-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="signout-confirm-title"
+    data-signout-modal
+    data-heuristic="H5"
+    hidden
+  >
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="signout-confirm-title" class="modal__title">Pending transaction in progress</h2>
+        <button
+          type="button"
+          class="btn btn--ghost btn--icon"
+          aria-label="Cancel sign out"
+          data-modal-close
+          data-heuristic="H3"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <p data-signout-pending-copy>
+          You have a pending transaction still clearing. Signing out won't cancel it.
+        </p>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--secondary btn--sm" data-modal-close>Stay signed in</button>
+        <button type="button" class="btn btn--primary btn--sm" data-confirm-signout>Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= KEYBOARD SHORTCUTS MODAL ("?") ================= -->
+  <div
+    id="shortcuts-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="shortcuts-modal-title"
+    data-heuristic="H10"
+    hidden
+  >
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="shortcuts-modal-title" class="modal__title">Keyboard shortcuts</h2>
+        <button
+          type="button"
+          class="btn btn--ghost btn--icon"
+          aria-label="Close keyboard shortcuts"
+          data-modal-close
+          data-heuristic="H3"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <ul class="shortcuts-list">
+          <li class="shortcuts-list__row">
+            <span>Focus "You pay" amount</span>
+            <span class="shortcuts-list__keys"><span class="kbd">/</span></span>
+          </li>
+          <li class="shortcuts-list__row">
+            <span>Swap currencies</span>
+            <span class="shortcuts-list__keys"><span class="kbd">S</span></span>
+          </li>
+          <li class="shortcuts-list__row">
+            <span>Fill Max payable amount</span>
+            <span class="shortcuts-list__keys"><span class="kbd">M</span></span>
+          </li>
+          <li class="shortcuts-list__row">
+            <span>Open command palette</span>
+            <span class="shortcuts-list__keys"><span class="kbd">Ctrl</span><span class="kbd">K</span></span>
+          </li>
+          <li class="shortcuts-list__row">
+            <span>Toggle Evaluator Mode</span>
+            <span class="shortcuts-list__keys"><span class="kbd">Ctrl</span><span class="kbd">Shift</span><span class="kbd">H</span></span>
+          </li>
+        </ul>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--secondary btn--sm" data-modal-close>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Live Region -->
+  <div
+    class="toast-region"
+    id="toast-region"
+    role="region"
+    aria-label="Notifications"
+    aria-live="polite"
+    aria-atomic="false"
+  ></div>
+
+  <!-- Shared Shell Modules + Exchange ES Module -->
+  <script type="module" src="./js/shared/xid.js"></script>
+  <script defer src="./js/shared/logo.js"></script>
+  <script defer src="./js/config/currencies.js"></script>
+  <script defer src="./js/rates.js"></script>
+  <script defer src="./js/ui.js"></script>
+  <script defer src="./js/store.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script type="module" src="./js/exchange.js"></script>
+</body>
+</html>

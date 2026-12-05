@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Xionex — Transparent multi-currency exchange and instant wallet transfers at the real mid-market rate.">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <meta property="og:title" content="Xionex — Precision Currency Exchange &amp; Multi-Currency Wallet">
+  <meta property="og:description" content="Move across seven currencies at the real mid-market rate, with instant Xionex ID transfers and every fee shown upfront.">
+  <meta property="og:image" content="./assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="./assets/og-image.png">
+  <title>Xionex — Precision Currency Exchange &amp; Multi-Currency Wallet</title>
+
+  <!-- Fonts: Sora (500/600/700), IBM Plex Sans (400/500/600), IBM Plex Mono (500) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Stylesheets (layered: tokens -> base -> components -> landing) -->
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/landing.css">
+  <link rel="stylesheet" href="./css/hero.css">
+</head>
+<body>
+  <!-- Skip to Main Content -->
+  <a class="skip-link" href="#main-content" data-heuristic="H7">
+    Skip to main content
+  </a>
+
+  <!-- Dismissible Announcement Bar -->
+  <aside
+    class="announcement"
+    id="announcement-bar"
+    role="region"
+    aria-label="Service announcement"
+    data-announcement
+    data-heuristic="H3"
+  >
+    <div class="container announcement__inner">
+      <div class="announcement__content">
+        <span class="announcement__dot" aria-hidden="true"></span>
+        <p class="announcement__text">
+          <strong>Zero FX markup on your first <span class="num">$2,500</span>.</strong>
+          Mid-market rates across USD, PKR, AED, SAR, GBP, EUR, and CAD.
+        </p>
+        <a class="announcement__link" href="#pricing">
+          View fee schedule
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="m13 6 6 6-6 6"></path>
+          </svg>
+        </a>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn--ghost btn--icon announcement__dismiss"
+        aria-label="Dismiss announcement"
+        data-announcement-dismiss
+        data-heuristic="H3"
+      >
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Sticky Navbar -->
+  <header class="site-header" data-header>
+    <div class="container navbar">
+      <!-- Logo -->
+      <a class="brand" href="#hero" aria-label="Xionex home" data-heuristic="H4">
+        <span class="xionex-logo-slot" data-xionex-logo="lockup" data-logo-size="28" data-logo-decorative="true"></span>
+      </a>
+
+      <!-- Primary Navigation -->
+      <nav class="nav" aria-label="Primary navigation" data-heuristic="H1">
+        <ul class="nav__list">
+          <li class="nav__item">
+            <a class="nav__link is-active" href="#converter" aria-current="location" data-nav-link="exchange">
+              Exchange
+            </a>
+          </li>
+          <li class="nav__item">
+            <a class="nav__link" href="#transfers" data-nav-link="transfers">
+              Transfers
+            </a>
+          </li>
+          <li class="nav__item">
+            <a class="nav__link" href="#pricing" data-nav-link="pricing">
+              Pricing
+            </a>
+          </li>
+          <li class="nav__item">
+            <a class="nav__link" href="#help" data-nav-link="help" data-heuristic="H10">
+              Help
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Desktop Auth Actions -->
+      <div class="navbar__actions" data-heuristic="H4">
+        <a class="btn btn--ghost" href="./login.html" data-auth-action="signin">Sign in</a>
+        <a class="btn btn--primary" href="./signup.html" data-auth-action="signup">Sign up</a>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button
+        type="button"
+        class="btn btn--secondary btn--icon navbar__menu-toggle"
+        aria-label="Open navigation menu"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        data-menu-open
+        data-heuristic="H3"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16"></path>
+          <path d="M4 12h16"></path>
+          <path d="M4 17h16"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Thin Scroll Progress Line -->
+    <div
+      class="scroll-progress"
+      role="progressbar"
+      aria-label="Page reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      data-scroll-progress
+      data-heuristic="H1"
+    >
+      <div class="scroll-progress__bar" data-scroll-progress-bar></div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-menu-backdrop" data-menu-backdrop hidden></div>
+  <div
+    class="mobile-menu"
+    id="mobile-menu"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Mobile navigation"
+    data-mobile-menu
+    hidden
+  >
+    <div class="mobile-menu__header">
+      <a class="brand" href="#exchange" data-menu-link>
+        <span class="xionex-logo-slot" data-xionex-logo="lockup" data-logo-size="28" data-logo-decorative="true"></span>
+      </a>
+
+      <button
+        type="button"
+        class="btn btn--ghost btn--icon"
+        aria-label="Close navigation menu"
+        data-menu-close
+        data-heuristic="H3"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="mobile-menu__nav" aria-label="Mobile navigation links">
+      <a class="mobile-menu__link is-active" href="#exchange" aria-current="location" data-nav-link="exchange" data-menu-link>
+        Exchange
+      </a>
+      <a class="mobile-menu__link" href="#transfers" data-nav-link="transfers" data-menu-link>
+        Transfers
+      </a>
+      <a class="mobile-menu__link" href="#pricing" data-nav-link="pricing" data-menu-link>
+        Pricing
+      </a>
+      <a class="mobile-menu__link" href="#help" data-nav-link="help" data-menu-link>
+        Help
+      </a>
+    </nav>
+
+    <div class="mobile-menu__footer">
+      <a class="btn btn--secondary btn--full" href="./login.html" data-auth-action="signin" data-menu-link>
+        Sign in
+      </a>
+      <a class="btn btn--primary btn--full" href="./signup.html" data-auth-action="signup" data-menu-link>
+        Sign up
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="main-content" tabindex="-1">
+    <!-- Section 01: Editorial Hero & Flat Flagship Phone -->
+    <section
+      id="hero"
+      class="hero-clean"
+      aria-labelledby="hero-heading"
+      data-hero
+      data-hero-clean
+    >
+      <div class="hero-clean__inner">
+        <!-- LEFT: Headline (3 lines + 4-word champagne rotator), Supporting Sentence, CTAs -->
+        <div class="hero-clean__copy">
+          <h1
+            id="hero-heading"
+            class="hero-clean__title"
+            aria-label="Send, receive and exchange money globally, securely, instantly, transparently"
+          >
+            <span class="hero-line-mask"><span class="hero-line hero-line--1">Send, receive and</span></span>
+            <span class="hero-line-mask"><span class="hero-line hero-line--2">exchange money</span></span>
+            <span class="hero-line-mask">
+              <span class="hero-line hero-line--3">
+                <span class="hero-rotator" aria-hidden="true" aria-live="off" data-hero-rotator>
+                  <span class="hero-rotator__sizer">transparently</span>
+                  <span class="hero-rotator__word is-current" data-rotator-word="0">globally</span>
+                  <span class="hero-rotator__word" data-rotator-word="1">securely</span>
+                  <span class="hero-rotator__word" data-rotator-word="2">instantly</span>
+                  <span class="hero-rotator__word" data-rotator-word="3">transparently</span>
+                </span>
+              </span>
+            </span>
+          </h1>
+
+          <p class="hero-clean__sub" data-heuristic="H2">
+            Move across seven currencies at the real mid-market rate, with instant Xionex ID transfers and every fee shown upfront.
+          </p>
+
+          <div class="hero-clean__actions" data-heuristic="H8">
+            <a class="btn btn--primary hero-cta-primary" href="./signup.html" data-auth-action="signup">
+              Create free account
+            </a>
+            <a class="btn-link hero-cta-secondary" href="#converter">
+              <span>Try the converter</span>
+              <svg class="icon icon--sm hero-cta-secondary__arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- RIGHT (6 cols): Flat, Straight, Perfectly Still Flagship Phone -->
+        <div class="hero-clean__media" data-heuristic="H8">
+          <div class="hero-phone-wrap">
+            <div
+              class="hero-phone"
+              role="img"
+              aria-label="Animated demo of the Xionex app: send money with a Xionex ID, exchange currencies and receive with a QR code"
+            >
+              <div class="phone-screen-clip" data-phone-clip aria-hidden="true">
+                <div class="phone-camera-pill"></div>
+                <div class="phone-canvas" data-phone-canvas data-heuristic="H9">
+                  <!-- Static HOME Fallback if JavaScript fails (H9) -->
+                  <div class="p-screen is-static-active" data-p-screen="0" data-heuristic="H4">
+                    <div class="p-status">
+                      <span>9:41</span>
+                      <span>5G &middot; 100%</span>
+                    </div>
+                    <div class="p-header">
+                      <span class="p-header__title">Home</span>
+                      <span class="p-avatar">SM</span>
+                    </div>
+                    <div class="p-body">
+                      <div class="p-card">
+                        <p class="p-greeting">Good evening, <span class="p-greeting__name">Saad</span></p>
+                        <div class="p-id-chip">
+                          <span class="p-id-chip__code">XNX-4829-1037</span>
+                          <span class="p-id-chip__tag">Copy</span>
+                        </div>
+                        <p class="p-label">Total balance</p>
+                        <p class="p-balance">PKR 500,000.00</p>
+                      </div>
+                      <div class="p-actions-grid">
+                        <span class="p-action-btn p-action-btn--primary">Add money</span>
+                        <span class="p-action-btn">Send</span>
+                        <span class="p-action-btn">Receive</span>
+                        <span class="p-action-btn">Exchange</span>
+                      </div>
+                    </div>
+                    <div class="p-tabbar">
+                      <span class="p-tab is-active"><span>Home</span></span>
+                      <span class="p-tab"><span>Send</span></span>
+                      <span class="p-tab"><span>Receive</span></span>
+                      <span class="p-tab"><span>Exchange</span></span>
+                      <span class="p-tab"><span>Profile</span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="hero-phone-shadow" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 02: Try the Converter (Directly Below Hero) -->
+    <section
+      id="converter"
+      class="converter-band"
+      aria-labelledby="converter-heading"
+      data-section="exchange"
+    >
+      <div class="container">
+        <div class="converter-band__head">
+          <h2 id="converter-heading" class="converter-band__title">Try the converter</h2>
+          <p class="converter-band__sub" data-heuristic="H2">
+            Check the live mid-market rate and exact fee across seven currencies before you sign up.
+          </p>
+        </div>
+
+        <div class="converter-band__card">
+        <!-- Working Currency Converter Card -->
+        <div
+          class="converter"
+          data-converter
+          aria-label="Currency converter"
+        >
+          <!-- Offline / Rates Load Failure Banner (H9) -->
+          <div
+            class="alert-banner"
+            role="alert"
+            data-rates-error
+            data-heuristic="H9"
+            hidden
+          >
+            <div class="alert-banner__body">
+              <svg class="icon icon--sm alert-banner__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3 2 20h20L12 3Z"></path>
+                <path d="M12 9v4"></path>
+                <path d="M12 17h.01"></path>
+              </svg>
+              <span>Couldn't load live rates. Showing last known rate.</span>
+            </div>
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm"
+              data-rates-retry
+              data-heuristic="H9"
+            >
+              Retry
+            </button>
+          </div>
+
+          <!-- Popular Pairs (H6) + Reset (H3) -->
+          <div class="converter__top">
+            <div
+              class="converter__pairs"
+              role="group"
+              aria-label="Popular currency pairs"
+              data-heuristic="H6"
+            >
+              <button
+                type="button"
+                class="chip is-active"
+                data-pair="USD:PKR"
+                aria-pressed="true"
+              >
+                USD &rarr; PKR
+              </button>
+              <button
+                type="button"
+                class="chip"
+                data-pair="AED:PKR"
+                aria-pressed="false"
+              >
+                AED &rarr; PKR
+              </button>
+              <button
+                type="button"
+                class="chip"
+                data-pair="GBP:PKR"
+                aria-pressed="false"
+              >
+                GBP &rarr; PKR
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn--ghost converter__reset"
+              data-converter-reset
+              data-heuristic="H3"
+            >
+              <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              Reset
+            </button>
+          </div>
+
+          <!-- Field 1: You Send -->
+          <div class="converter__field" data-currency-field="from">
+            <div class="converter__label-row">
+              <label
+                for="converter-send-amount"
+                class="converter__label"
+                data-heuristic="H2"
+              >
+                You send
+              </label>
+              <span
+                class="converter__limits"
+                id="converter-limits-hint"
+                data-limits-hint
+                data-heuristic="H5"
+              >
+                Min $10 &middot; Max $10,000
+              </span>
+            </div>
+
+            <div class="converter__input-box" data-send-box>
+              <input
+                id="converter-send-amount"
+                class="converter__amount-input"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                spellcheck="false"
+                value="500"
+                aria-describedby="converter-limits-hint converter-error-msg"
+                data-send-input
+                data-heuristic="H5"
+              >
+
+              <button
+                type="button"
+                class="currency-trigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="dropdown-from"
+                data-currency-trigger="from"
+                data-heuristic="H6"
+              >
+                <span data-trigger-flag></span>
+                <span data-trigger-code>USD</span>
+                <svg class="icon icon--sm currency-trigger__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Inline Error Message (H9) -->
+            <p
+              id="converter-error-msg"
+              class="converter__error"
+              role="alert"
+              data-send-error
+              data-heuristic="H9"
+              hidden
+            >
+              <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 8v4"></path>
+                <path d="M12 16h.01"></path>
+              </svg>
+              <span data-send-error-text></span>
+            </p>
+
+            <!-- Searchable Dropdown: From Currency (H6, H3 Esc) -->
+            <div
+              id="dropdown-from"
+              class="currency-dropdown"
+              data-currency-dropdown="from"
+              data-heuristic="H6"
+              hidden
+            >
+              <div class="currency-dropdown__search-wrap">
+                <svg class="icon icon--sm currency-dropdown__search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m20 20-3.5-3.5"></path>
+                </svg>
+                <input
+                  type="search"
+                  class="currency-dropdown__search"
+                  placeholder="Search currency or code..."
+                  aria-label="Search sending currency"
+                  data-dropdown-search="from"
+                >
+              </div>
+              <div
+                class="currency-dropdown__list"
+                role="listbox"
+                aria-label="Sending currency options"
+                data-dropdown-list="from"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Quick-Amount Chips & Keyboard Shortcuts (H7) -->
+          <div class="converter__quick-row">
+            <div
+              class="converter__quick-chips"
+              role="group"
+              aria-label="Quick send amounts"
+              data-heuristic="H7"
+            >
+              <button type="button" class="chip" data-quick-amount="100">100</button>
+              <button type="button" class="chip is-active" data-quick-amount="500">500</button>
+              <button type="button" class="chip" data-quick-amount="1000">1,000</button>
+            </div>
+
+            <span class="converter__shortcuts" aria-hidden="true" data-heuristic="H7">
+              <span class="kbd">/</span> amount
+            </span>
+          </div>
+
+          <!-- Live Breakdown Ledger (Rate, Fee, Delivery, Swap) -->
+          <div class="converter__ledger" aria-live="polite">
+            <!-- Fetching Skeleton State (H1) -->
+            <div class="converter__fetching" data-fetching-state data-heuristic="H1" hidden>
+              <span class="converter__fetching-left">
+                <span class="btn__spinner" aria-hidden="true"></span>
+                <span>Fetching rate&hellip;</span>
+              </span>
+              <span class="skeleton" style="width: 112px;" aria-hidden="true"></span>
+            </div>
+
+            <!-- Live Rate Row + Swap Button (H3, H7) -->
+            <div class="converter__ledger-header" data-rate-details>
+              <div class="converter__rate-line">
+                <span class="num" data-rate-text>1 USD = 278.45 PKR</span>
+                <button
+                  type="button"
+                  class="converter__info-btn"
+                  aria-label="What is the mid-market rate?"
+                  data-tooltip="The real exchange rate banks trade at — with zero hidden markup added by Xionex."
+                  data-heuristic="H2"
+                >
+                  <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 16v-4"></path>
+                    <path d="M12 8h.01"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn--secondary converter__swap"
+                aria-label="Swap sending and receiving currencies"
+                data-converter-swap
+                data-heuristic="H3"
+              >
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 16V4m0 0-3 3m3-3 3 3"></path>
+                  <path d="M17 8v12m0 0 3-3m-3 3-3-3"></path>
+                </svg>
+                Swap
+              </button>
+            </div>
+
+            <!-- Fee Line (H2) -->
+            <div class="converter__row" data-rate-details>
+              <span class="converter__row-label" data-heuristic="H2">
+                Our transparent fee
+                <button
+                  type="button"
+                  class="converter__info-btn"
+                  aria-label="How is the fee calculated?"
+                  data-tooltip="A flat 0.35% transfer fee (min $0.99 equivalent), deducted upfront so there are no surprises."
+                  data-heuristic="H2"
+                >
+                  <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 16v-4"></path>
+                    <path d="M12 8h.01"></path>
+                  </svg>
+                </button>
+              </span>
+              <span class="converter__row-val" data-fee-text>$1.75 (0.35%)</span>
+            </div>
+
+            <!-- Delivery Estimate Line (H2) -->
+            <div class="converter__row" data-rate-details>
+              <span class="converter__row-label" data-heuristic="H2">Estimated arrival</span>
+              <span class="converter__row-val text-accent" data-delivery-text>Arrives in minutes</span>
+            </div>
+          </div>
+
+          <!-- Field 2: They Receive (Odometer Output) -->
+          <div class="converter__field" data-currency-field="to">
+            <div class="converter__label-row">
+              <span
+                id="converter-receive-label"
+                class="converter__label"
+                data-heuristic="H6"
+              >
+                They receive
+              </span>
+              <span class="converter__limits">Exact amount after fee</span>
+            </div>
+
+            <div class="converter__input-box converter__input-box--output">
+              <div
+                class="odometer-wrap"
+                aria-labelledby="converter-receive-label"
+                aria-live="polite"
+              >
+                <span class="odometer" data-receive-odometer>1,38,737.71</span>
+              </div>
+
+              <button
+                type="button"
+                class="currency-trigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="dropdown-to"
+                data-currency-trigger="to"
+                data-heuristic="H6"
+              >
+                <span data-trigger-flag></span>
+                <span data-trigger-code>PKR</span>
+                <svg class="icon icon--sm currency-trigger__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Searchable Dropdown: To Currency (H6, H3 Esc) -->
+            <div
+              id="dropdown-to"
+              class="currency-dropdown"
+              data-currency-dropdown="to"
+              data-heuristic="H6"
+              hidden
+            >
+              <div class="currency-dropdown__search-wrap">
+                <svg class="icon icon--sm currency-dropdown__search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m20 20-3.5-3.5"></path>
+                </svg>
+                <input
+                  type="search"
+                  class="currency-dropdown__search"
+                  placeholder="Search currency or code..."
+                  aria-label="Search receiving currency"
+                  data-dropdown-search="to"
+                >
+              </div>
+              <div
+                class="currency-dropdown__list"
+                role="listbox"
+                aria-label="Receiving currency options"
+                data-dropdown-list="to"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Primary CTA (Disabled Until Valid: H5, Spinner: H1) -->
+          <div class="converter__cta-wrap">
+            <button
+              type="button"
+              class="btn btn--primary btn--lg btn--full"
+              data-converter-cta
+              data-heuristic="H5"
+            >
+              <span class="btn__spinner" data-cta-spinner data-heuristic="H1" hidden aria-hidden="true"></span>
+              <span data-cta-label>Get started</span>
+            </button>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rate Ticker (Infinite CSS Marquee) -->
+    <section
+      class="ticker"
+      aria-label="Mid-market exchange rates"
+      data-ticker
+    >
+      <div class="container ticker__inner">
+        <div class="ticker__status" data-heuristic="H1">
+          <span
+            class="ticker__dot-wrap"
+            tabindex="0"
+            role="status"
+            aria-label="Rates update live"
+            data-tooltip="Rates update live"
+            data-ticker-dot
+          >
+            <span class="ticker__dot" aria-hidden="true"></span>
+          </span>
+        </div>
+
+        <div class="ticker__viewport">
+          <div class="ticker__track" data-ticker-track>
+            <div class="ticker__group" data-ticker-group="a"></div>
+            <div class="ticker__group" data-ticker-group="b" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Stats Band (True Product Facts with Count-Up) -->
+    <section class="numbers" aria-label="Key product facts">
+      <div class="container">
+        <div class="numbers__grid" data-reveal>
+          <div class="numbers__cell">
+            <span
+              class="numbers__value"
+              data-countup="7"
+            >
+              7
+            </span>
+            <span class="numbers__label">Supported currencies</span>
+          </div>
+
+          <div class="numbers__cell">
+            <span
+              class="numbers__value"
+              data-countup="0.35"
+              data-decimals="2"
+              data-suffix="%"
+            >
+              0.35%
+            </span>
+            <span class="numbers__label">Send fee, no hidden spread</span>
+          </div>
+
+          <div class="numbers__cell">
+            <span
+              class="numbers__value"
+              data-countup="0.25"
+              data-decimals="2"
+              data-suffix="%"
+            >
+              0.25%
+            </span>
+            <span class="numbers__label">Exchange fee, minimum 0.50</span>
+          </div>
+
+          <div class="numbers__cell">
+            <span
+              class="numbers__value"
+              data-countup="10"
+              data-suffix="s"
+            >
+              10s
+            </span>
+            <span class="numbers__label">To undo a transfer</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. How It Works (3 Steps + Scroll-Filled Vertical Line) -->
+    <section
+      id="transfers"
+      class="section"
+      aria-labelledby="transfers-heading"
+      data-section="transfers"
+    >
+      <div class="container steps-layout">
+        <div class="section-header" style="margin-bottom: 0;">
+          <h2 id="transfers-heading" class="h2 reveal-title" data-reveal-title>
+            <span class="reveal-title__mask">
+              <span class="reveal-title__line">Three steps from quote</span>
+            </span>
+            <span class="reveal-title__mask">
+              <span class="reveal-title__line">to payout.</span>
+            </span>
+          </h2>
+          <p class="section-header__sub">
+            See the rate and fee upfront, pay from your wallet, and follow every status update.
+          </p>
+        </div>
+
+        <ol class="steps-timeline" data-steps-timeline>
+          <div class="steps-timeline__rail" aria-hidden="true">
+            <div class="steps-timeline__fill" data-steps-fill></div>
+          </div>
+
+          <li class="step-item is-active" data-step-item data-reveal>
+            <span class="step-item__dot" aria-hidden="true"></span>
+            <h3 class="step-item__title">Lock the real mid-market rate</h3>
+            <p class="step-item__copy">
+              Enter an amount and see the rate, fee and what they get before you commit.
+            </p>
+          </li>
+
+          <li class="step-item" data-step-item data-reveal>
+            <span class="step-item__dot" aria-hidden="true"></span>
+            <h3 class="step-item__title">Pay from your wallet</h3>
+            <p class="step-item__copy">
+              Send from your Xionex balance to a Xionex ID, email or QR code, with a 10-second window to undo.
+            </p>
+          </li>
+
+          <li class="step-item" data-step-item data-reveal>
+            <span class="step-item__dot" aria-hidden="true"></span>
+            <h3 class="step-item__title">Track it to arrival</h3>
+            <p class="step-item__copy">
+              Both sides see every status update from the moment you send.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. Bento Features (Asymmetric Tile Grid + Subtle Cursor Spotlight) -->
+    <section
+      id="features"
+      class="section section--bordered"
+      aria-labelledby="features-heading"
+    >
+      <div class="container">
+        <div class="section-header">
+          <h2 id="features-heading" class="h2 reveal-title" data-reveal-title>
+            <span class="reveal-title__mask">
+              <span class="reveal-title__line">Built for clarity across</span>
+            </span>
+            <span class="reveal-title__mask">
+              <span class="reveal-title__line">every currency flow.</span>
+            </span>
+          </h2>
+        </div>
+
+        <div class="bento" data-heuristic="H8">
+          <!-- Wide Tile 1: Transfers -->
+          <article class="bento__tile bento__tile--wide" data-spotlight data-reveal>
+            <div>
+              <div class="bento__head">
+                <span class="bento__icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M5 12h14"></path>
+                    <path d="m13 6 6 6-6 6"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3 class="h3 bento__title">Direct corridors with live tracking</h3>
+              <p class="bento__copy">
+                Send straight to another Xionex wallet by Xionex ID, email, or QR code across USD, PKR, AED, SAR, GBP, EUR, and CAD.
+              </p>
+            </div>
+
+            <div class="bento__ledger" aria-label="Example transfer ledger">
+              <div class="bento__ledger-row">
+                <span class="text-muted">USD &rarr; PKR</span>
+                <span class="num">500.00 USD</span>
+                <span class="num text-accent">Instant</span>
+              </div>
+              <div class="bento__ledger-row">
+                <span class="text-muted">AED &rarr; PKR</span>
+                <span class="num">1,500.00 AED</span>
+                <span class="num text-accent">Instant</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Narrow Tile 2: Exchange -->
+          <article class="bento__tile bento__tile--narrow" data-spotlight data-reveal>
+            <div>
+              <div class="bento__head">
+                <span class="bento__icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M7 16V4m0 0-3 3m3-3 3 3"></path>
+                    <path d="M17 8v12m0 0 3-3m-3 3-3-3"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3 class="h3 bento__title">Zero spread markup</h3>
+              <p class="bento__copy">
+                Convert between balances inside your wallet at the mid-market rate with instant balance updates.
+              </p>
+            </div>
+
+            <div class="bento__rate-strip">
+              <div class="bento__rate-pill">
+                <span class="bento__rate-label">Markup</span>
+                <span class="num text-accent">0.00%</span>
+              </div>
+              <div class="bento__rate-pill">
+                <span class="bento__rate-label">Exchange fee</span>
+                <span class="num">0.25%</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Narrow Tile 3: Receive with Xionex ID & QR code -->
+          <article class="bento__tile bento__tile--narrow" data-spotlight data-reveal>
+            <div>
+              <div class="bento__head">
+                <span class="bento__icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <path d="M14 14h3v3h-3z"></path>
+                    <path d="M20 14v3h-3"></path>
+                    <path d="M14 20h6"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3 class="h3 bento__title">Receive with your Xionex ID and QR code</h3>
+              <p class="bento__copy">
+                Share your personal Xionex ID or scan-ready QR code to receive any of the seven currencies with zero receiving fee.
+              </p>
+            </div>
+
+            <div class="bento__qr-box">
+              <div class="bento__qr-frame" data-bento-qr aria-label="Example Xionex QR code for XNX-4829-1037"></div>
+              <div class="bento__qr-meta">
+                <span class="bento__qr-label">Your Xionex ID</span>
+                <span class="bento__qr-id">XNX-4829-1037</span>
+                <span class="bento__qr-note">Free to receive</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Wide Tile 4: Hold and fund in seven currencies -->
+          <article class="bento__tile bento__tile--wide" data-spotlight data-reveal>
+            <div>
+              <div class="bento__head">
+                <span class="bento__icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <path d="M3 10h18"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3 class="h3 bento__title">Hold and fund in seven currencies</h3>
+              <p class="bento__copy">
+                Add money to any of your seven wallets in a few taps.
+              </p>
+            </div>
+
+            <div class="bento__currencies" data-bento-currencies aria-label="Supported wallet currencies">
+              <span class="bento__currency-pill">USD</span>
+              <span class="bento__currency-pill">PKR</span>
+              <span class="bento__currency-pill">AED</span>
+              <span class="bento__currency-pill">SAR</span>
+              <span class="bento__currency-pill">GBP</span>
+              <span class="bento__currency-pill">EUR</span>
+              <span class="bento__currency-pill">CAD</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Transparent Pricing (Worked Examples Driven by rates.js) -->
+    <section
+      id="pricing"
+      class="section section--bordered"
+      aria-labelledby="pricing-heading"
+      data-section="pricing"
+    >
+      <div class="container">
+        <div class="section-header">
+          <h2 id="pricing-heading" class="h2 reveal-title" data-reveal-title>
+            <span class="reveal-title__mask">
+              <span class="reveal-title__line">Know exactly what you pay.</span>
+            </span>
+          </h2>
+          <p class="section-header__sub">
+            The rate is the real mid-market rate. The fee is shown separately, before you send.
+          </p>
+          <p class="section-header__sub" style="margin-top: 6px; font-size: var(--text-sm);">
+            Withdraw to JazzCash, Easypaisa or a Pakistani bank account. Fees shown before you confirm.
+          </p>
+        </div>
+
+        <div class="pricing-examples" data-pricing-examples data-reveal>
+          <!-- Primary Worked Example Card: Send 1,000 USD to PKR -->
+          <article class="pricing-example-card pricing-example-card--primary">
+            <div class="pricing-example-card__head">
+              <h3 class="h3">Send 1,000 USD to PKR</h3>
+              <span class="pricing-example-card__note">Receiving is free</span>
+            </div>
+
+            <dl class="pricing-example-list">
+              <div class="pricing-example-row">
+                <dt class="pricing-example-row__label">
+                  Mid-market rate
+                  <button
+                    type="button"
+                    class="converter__info-btn"
+                    aria-label="About the mid-market rate"
+                    data-tooltip="The midpoint between buy and sell prices on global currency markets, with zero markup added."
+                    data-heuristic="H10"
+                  >
+                    <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <path d="M12 16v-4"></path>
+                      <path d="M12 8h.01"></path>
+                    </svg>
+                  </button>
+                </dt>
+                <dd class="pricing-example-row__val num" data-pricing-send-rate>1 USD = 278.45 PKR</dd>
+              </div>
+
+              <div class="pricing-example-row">
+                <dt class="pricing-example-row__label">
+                  Fee (0.35%)
+                  <button
+                    type="button"
+                    class="converter__info-btn"
+                    aria-label="About the send fee"
+                    data-tooltip="A transparent 0.35% send fee (minimum 0.50 in source currency), shown separately before you confirm."
+                    data-heuristic="H10"
+                  >
+                    <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <path d="M12 16v-4"></path>
+                      <path d="M12 8h.01"></path>
+                    </svg>
+                  </button>
+                </dt>
+                <dd class="pricing-example-row__val num" data-pricing-send-fee>$3.50 USD</dd>
+              </div>
+
+              <div class="pricing-example-row">
+                <dt class="pricing-example-row__label">You send in total</dt>
+                <dd class="pricing-example-row__val num" data-pricing-send-total>$1,003.50 USD</dd>
+              </div>
+
+              <div class="pricing-example-row pricing-example-row--highlight">
+                <dt class="pricing-example-row__label">They get</dt>
+                <dd class="pricing-example-row__val num text-accent" data-pricing-send-get>2,78,450.00 PKR</dd>
+              </div>
+
+              <div class="pricing-example-row">
+                <dt class="pricing-example-row__label">Arrives</dt>
+                <dd class="pricing-example-row__val text-accent">Instantly</dd>
+              </div>
+            </dl>
+          </article>
+
+          <!-- Secondary Worked Example Card: Exchange 1,000 USD to PKR -->
+          <article class="pricing-example-card pricing-example-card--secondary">
+            <div class="pricing-example-card__head">
+              <h3 class="h3">Exchange 1,000 USD to PKR</h3>
+              <span class="pricing-example-card__note">Wallet conversion</span>
+            </div>
+
+            <dl class="pricing-example-list">
+              <div class="pricing-example-row">
+                <dt class="pricing-example-row__label">
+                  Mid-market rate
+                  <button
+                    type="button"
+                    class="converter__info-btn"
+                    aria-label="About the exchange rate"
+                    data-tooltip="Converted at the same mid-market rate with zero hidden spread."
+                  >
+                    <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <path d="M12 16v-4"></path>
+                      <path d="M12 8h.01"></path>
+                    </svg>
+                  </button>
+                </dt>
+                <dd class="pricing-example-row__val num" data-pricing-ex-rate>1 USD = 278.45 PKR</dd>
+              </div>
+
+              <div class="pricing-example-row">
+                <dt class="pricing-example-row__label">
+                  Fee (0.25%)
+                  <button
+                    type="button"
+                    class="converter__info-btn"
+                    aria-label="About the exchange fee"
+                    data-tooltip="A transparent 0.25% exchange fee (minimum 0.50 in source currency) shown upfront."
+                  >
+                    <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <path d="M12 16v-4"></path>
+                      <path d="M12 8h.01"></path>
+                    </svg>
+                  </button>
+                </dt>
+                <dd class="pricing-example-row__val num" data-pricing-ex-fee>$2.50 USD</dd>
+              </div>
+
+              <div class="pricing-example-row">
+                <dt class="pricing-example-row__label">You pay in total</dt>
+                <dd class="pricing-example-row__val num" data-pricing-ex-total>$1,002.50 USD</dd>
+              </div>
+
+              <div class="pricing-example-row pricing-example-row--highlight">
+                <dt class="pricing-example-row__label">You get</dt>
+                <dd class="pricing-example-row__val num text-accent" data-pricing-ex-get>2,78,450.00 PKR</dd>
+              </div>
+            </dl>
+
+            <p class="pricing-example-card__free">
+              Receiving money into your Xionex wallet is free.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Security & Trust (Honest Demo Controls) -->
+    <section
+      id="security"
+      class="section section--bordered"
+      aria-labelledby="security-heading"
+    >
+      <div class="container security-grid">
+        <div class="section-header" style="margin-bottom: 0;">
+          <h2 id="security-heading" class="h2 reveal-title" data-reveal-title>
+            <span class="reveal-title__mask">
+              <span class="reveal-title__line">Plain-English controls,</span>
+            </span>
+            <span class="reveal-title__mask">
+              <span class="reveal-title__line">no badge theatre.</span>
+            </span>
+          </h2>
+          <p class="section-header__sub">
+            No invented compliance seals. Here are the controls built into your Xionex account.
+          </p>
+        </div>
+
+        <ul class="security-list" data-reveal>
+          <li class="security-item">
+            <span class="security-item__icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24">
+                <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+            </span>
+            <div>
+              <h3 class="security-item__title">Automatic session timeout and sign-out</h3>
+              <p class="security-item__copy">
+                Your session ends after 15 minutes of inactivity, with two-step verification and device sign-out in your profile.
+              </p>
+            </div>
+          </li>
+
+          <li class="security-item">
+            <span class="security-item__icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M12 3 4 7v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V7l-8-4Z"></path>
+              </svg>
+            </span>
+            <div>
+              <h3 class="security-item__title">Explicit confirmation with 10-second undo</h3>
+              <p class="security-item__copy">
+                Confirm every transfer with recipient, rate, and fee details upfront, plus a 10-second undo window after sending.
+              </p>
+            </div>
+          </li>
+
+          <li class="security-item">
+            <span class="security-item__icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M9 12h6"></path>
+                <path d="M9 16h6"></path>
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"></path>
+                <path d="M14 3v5h5"></path>
+              </svg>
+            </span>
+            <div>
+              <h3 class="security-item__title">A full record of every transaction</h3>
+              <p class="security-item__copy">
+                Every deposit, exchange, and transfer records the exact amount, currency, status, and timestamp in your activity history.
+              </p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. FAQ (Accessible Accordion — 7 Real Questions) -->
+    <section
+      id="help"
+      class="section section--bordered"
+      aria-labelledby="help-heading"
+      data-section="help"
+    >
+      <div class="container faq-layout">
+        <div>
+          <div class="section-header" style="margin-bottom: 0;">
+            <h2 id="help-heading" class="h2 reveal-title" data-reveal-title>
+              <span class="reveal-title__mask">
+                <span class="reveal-title__line">Direct answers to</span>
+              </span>
+              <span class="reveal-title__mask">
+                <span class="reveal-title__line">common questions.</span>
+              </span>
+            </h2>
+          </div>
+
+          <div class="faq-support-box" data-reveal data-heuristic="H10">
+            <h3 class="h4">Need a human?</h3>
+            <p class="faq-support-box__copy">
+              Search our help centre or send a request.
+            </p>
+            <div class="cluster">
+              <a class="btn btn--secondary btn--sm" href="./support.html" data-heuristic="H10">
+                Support
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="accordion"
+          data-accordion="single"
+          data-reveal
+          data-heuristic="H10"
+        >
+          <div class="accordion__item">
+            <h3>
+              <button
+                type="button"
+                class="accordion__trigger"
+                aria-expanded="true"
+                aria-controls="faq-panel-1"
+              >
+                <span>What is the mid-market exchange rate?</span>
+                <svg class="icon accordion__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </h3>
+            <div id="faq-panel-1" class="accordion__panel is-open">
+              <div class="accordion__content">
+                <p class="accordion__inner">
+                  The mid-market rate is the midpoint between buy and sell prices on global currency markets. Xionex uses this rate directly with zero spread added, and shows the fee on a separate line before you confirm.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <h3>
+              <button
+                type="button"
+                class="accordion__trigger"
+                aria-expanded="false"
+                aria-controls="faq-panel-2"
+              >
+                <span>How much does a transfer or exchange cost?</span>
+                <svg class="icon accordion__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </h3>
+            <div id="faq-panel-2" class="accordion__panel">
+              <div class="accordion__content">
+                <p class="accordion__inner">
+                  Sending carries a 0.35% fee and wallet exchanges carry a 0.25% fee (minimum 0.50 in your sending currency). Receiving money into your Xionex wallet is free. You always see the exact fee and final amount before confirming.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <h3>
+              <button
+                type="button"
+                class="accordion__trigger"
+                aria-expanded="false"
+                aria-controls="faq-panel-3"
+              >
+                <span>What are the minimum and maximum transfer limits?</span>
+                <svg class="icon accordion__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </h3>
+            <div id="faq-panel-3" class="accordion__panel">
+              <div class="accordion__content">
+                <p class="accordion__inner">
+                  Standard transfers in the converter start at $10 USD (or equivalent) and go up to $10,000 USD per transfer. Limits are shown upfront before you type so you never hit a surprise error.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <h3>
+              <button
+                type="button"
+                class="accordion__trigger"
+                aria-expanded="false"
+                aria-controls="faq-panel-4"
+              >
+                <span>How long do wallet transfers take?</span>
+                <svg class="icon accordion__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </h3>
+            <div id="faq-panel-4" class="accordion__panel">
+              <div class="accordion__content">
+                <p class="accordion__inner">
+                  Transfers between Xionex wallets settle right away once confirmed, with a 10-second window to undo and clear status updates for both sides.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <h3>
+              <button
+                type="button"
+                class="accordion__trigger"
+                aria-expanded="false"
+                aria-controls="faq-panel-5"
+              >
+                <span>Why is PKR formatted like 1,38,737.71?</span>
+                <svg class="icon accordion__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </h3>
+            <div id="faq-panel-5" class="accordion__panel">
+              <div class="accordion__content">
+                <p class="accordion__inner">
+                  Pakistani Rupees are traditionally grouped in lakhs and crores (two-digit groups after the first three digits). Formatting PKR in local style makes large recipient amounts immediately readable without mental conversion.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <h3>
+              <button
+                type="button"
+                class="accordion__trigger"
+                aria-expanded="false"
+                aria-controls="faq-panel-6"
+              >
+                <span>What happens if rates cannot be loaded?</span>
+                <svg class="icon accordion__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </h3>
+            <div id="faq-panel-6" class="accordion__panel">
+              <div class="accordion__content">
+                <p class="accordion__inner">
+                  If your connection drops, Xionex displays the last known rate with a clear notice and a Retry button, and switches the rate strip indicator to offline so you never mistake a stale quote for a current rate.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <h3>
+              <button
+                type="button"
+                class="accordion__trigger"
+                aria-expanded="false"
+                aria-controls="faq-panel-7"
+              >
+                <span>Can I hold multiple currencies before sending?</span>
+                <svg class="icon accordion__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </h3>
+            <div id="faq-panel-7" class="accordion__panel">
+              <div class="accordion__content">
+                <p class="accordion__inner">
+                  Yes. Your Xionex account supports separate balances in USD, PKR, AED, SAR, GBP, EUR, and CAD so you can exchange when the rate suits you and send later.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <h3>
+              <button
+                type="button"
+                class="accordion__trigger"
+                aria-expanded="false"
+                aria-controls="faq-panel-8"
+              >
+                <span>How do PKR withdrawals work?</span>
+                <svg class="icon accordion__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </h3>
+            <div id="faq-panel-8" class="accordion__panel">
+              <div class="accordion__content">
+                <p class="accordion__inner">
+                  You can withdraw to JazzCash, Easypaisa, or a Pakistani bank account in PKR from any funded wallet. Mobile withdrawals carry a 1% fee (PKR 25 to 500) and bank withdrawals carry a flat PKR 50 fee up to PKR 100,000 (PKR 100 above), shown upfront before you confirm.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Final CTA + Email Capture with Live Validation -->
+    <section
+      id="signup"
+      class="final-cta section--bordered"
+      aria-labelledby="signup-heading"
+    >
+      <div class="container">
+        <div class="final-cta__box" data-reveal data-heuristic="H8">
+          <div class="final-cta__copy">
+            <h2 id="signup-heading" class="h2 reveal-title" data-reveal-title>
+              <span class="reveal-title__mask">
+                <span class="reveal-title__line">Open your multi-currency</span>
+              </span>
+              <span class="reveal-title__mask">
+                <span class="reveal-title__line">wallet in minutes.</span>
+              </span>
+            </h2>
+            <p class="final-cta__sub">
+              Enter your email for instant account access and rate alerts. No spam, unsubscribe or undo anytime.
+            </p>
+          </div>
+
+          <div>
+            <form
+              class="capture-form"
+              novalidate
+              data-email-form
+            >
+              <div class="field">
+                <label for="capture-email" class="field__label">
+                  <span>Work or personal email</span>
+                  <span class="num">name@domain.com</span>
+                </label>
+
+                <div class="capture-form__row">
+                  <input
+                    id="capture-email"
+                    class="input"
+                    type="email"
+                    name="email"
+                    autocomplete="email"
+                    placeholder="you@example.com"
+                    aria-describedby="capture-email-status"
+                    data-email-input
+                    data-heuristic="H5"
+                  >
+                  <button
+                    type="submit"
+                    class="btn btn--primary"
+                    disabled
+                    data-email-submit
+                    data-heuristic="H1"
+                  >
+                    <span class="btn__spinner" data-email-spinner hidden aria-hidden="true"></span>
+                    <span data-email-submit-label>Create account</span>
+                  </button>
+                </div>
+
+                <p
+                  id="capture-email-status"
+                  class="capture-form__status capture-form__status--hint"
+                  role="status"
+                  aria-live="polite"
+                  data-email-status
+                  data-heuristic="H5"
+                >
+                  Use a valid email format like name@domain.com.
+                </p>
+              </div>
+            </form>
+
+            <!-- Success State with Undo Option (H1, H3) -->
+            <div class="capture-success" data-email-success hidden>
+              <div class="capture-success__left">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="m9 12 2 2 4-4"></path>
+                </svg>
+                <span>
+                  Invite sent to <strong class="num" data-email-confirmed></strong>.
+                </span>
+              </div>
+              <button
+                type="button"
+                class="btn btn--ghost btn--sm"
+                data-email-undo
+                data-heuristic="H3"
+              >
+                Undo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer" aria-label="Footer">
+    <div class="container">
+      <div class="footer__grid">
+        <!-- Brand & Operational Status -->
+        <div class="footer__brand-col">
+          <a class="brand" href="#exchange" aria-label="Xionex home">
+            <span class="xionex-logo-slot" data-xionex-logo="full" data-logo-size="76" data-logo-decorative="true"></span>
+          </a>
+
+          <p class="footer__tagline">
+            Calm, transparent multi-currency infrastructure. Move, hold, and convert funds at the mid-market rate with every fee shown upfront.
+          </p>
+
+          <div class="footer__status" data-heuristic="H1">
+            <span class="footer__status-dot" aria-hidden="true"></span>
+            <span>Mid-market rate feed active</span>
+          </div>
+
+          <div class="footer__currencies" aria-label="Supported currencies">
+            <span class="footer__currency-chip">USD</span>
+            <span class="footer__currency-chip">PKR</span>
+            <span class="footer__currency-chip">AED</span>
+            <span class="footer__currency-chip">SAR</span>
+            <span class="footer__currency-chip">GBP</span>
+            <span class="footer__currency-chip">EUR</span>
+            <span class="footer__currency-chip">CAD</span>
+          </div>
+        </div>
+
+        <!-- Product -->
+        <div>
+          <h3 class="footer__col-title">Product</h3>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#converter">Currency exchange</a></li>
+            <li><a class="footer__link" href="#transfers">Global transfers</a></li>
+            <li><a class="footer__link" href="#pricing">Pricing &amp; fees</a></li>
+            <li><a class="footer__link" href="#features">Multi-currency wallet</a></li>
+          </ul>
+        </div>
+
+        <!-- Company -->
+        <div>
+          <h3 class="footer__col-title">Company</h3>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#hero">About Xionex</a></li>
+            <li><a class="footer__link" href="#security">Security</a></li>
+            <li><a class="footer__link" href="#help">FAQ</a></li>
+            <li><a class="footer__link" href="./support.html">Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Support -->
+        <div data-heuristic="H10">
+          <h3 class="footer__col-title">Support</h3>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="./support.html">Help centre</a></li>
+            <li><a class="footer__link" href="#help">Common questions</a></li>
+            <li><a class="footer__link" href="#pricing">Fee schedule</a></li>
+            <li><a class="footer__link" href="./support.html">Send a request</a></li>
+          </ul>
+        </div>
+
+        <!-- Legal -->
+        <div>
+          <h3 class="footer__col-title">Legal</h3>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#help">Terms of service</a></li>
+            <li><a class="footer__link" href="#help">Privacy policy</a></li>
+            <li><a class="footer__link" href="#help">Cookie notice</a></li>
+            <li><a class="footer__link" href="#security">Security overview</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <div class="footer__legal">
+          <p class="footer__copyright">&copy; <span data-year>2026</span> Xionex Financial Technologies. All rights reserved.</p>
+          <p class="footer__disclaimer">
+            Demo build. No real money.
+          </p>
+        </div>
+
+        <div class="footer__controls">
+          <div class="footer__meta">
+            <span>EN (Global)</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>ISO 4217</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back-to-Top Button (H3) -->
+  <button
+    type="button"
+    class="btn btn--secondary btn--icon back-to-top"
+    aria-label="Back to top"
+    data-back-to-top
+    data-heuristic="H3"
+  >
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 19V5"></path>
+      <path d="m6 11 6-6 6 6"></path>
+    </svg>
+  </button>
+
+  <!-- Keyboard Shortcuts Modal ("?" — H10) -->
+  <div
+    id="shortcuts-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="shortcuts-modal-title"
+    data-heuristic="H10"
+    hidden
+  >
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="shortcuts-modal-title" class="modal__title">Keyboard shortcuts</h2>
+        <button
+          type="button"
+          class="btn btn--ghost btn--icon"
+          aria-label="Close keyboard shortcuts"
+          data-modal-close
+          data-heuristic="H3"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <ul class="shortcuts-list">
+          <li class="shortcuts-list__row">
+            <span>Focus converter amount</span>
+            <span class="shortcuts-list__keys"><span class="kbd">/</span></span>
+          </li>
+          <li class="shortcuts-list__row">
+            <span>Open keyboard shortcuts</span>
+            <span class="shortcuts-list__keys"><span class="kbd">?</span></span>
+          </li>
+          <li class="shortcuts-list__row">
+            <span>Close menus, dropdowns, modals, or Evaluator Mode</span>
+            <span class="shortcuts-list__keys"><span class="kbd">Esc</span></span>
+          </li>
+          <li class="shortcuts-list__row">
+            <span>Toggle Heuristics Evaluator Mode</span>
+            <span class="shortcuts-list__keys">
+              <span class="kbd">Ctrl</span>
+              <span class="kbd">Shift</span>
+              <span class="kbd">H</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--secondary btn--sm" data-modal-close>
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div
+    class="toast-region"
+    id="toast-region"
+    role="region"
+    aria-label="Notifications"
+    aria-live="polite"
+    aria-atomic="false"
+  ></div>
+
+  <!-- Scripts (vanilla JS, zero build step, dependency order) -->
+  <script defer src="./js/shared/logo.js"></script>
+  <script defer src="./js/config/currencies.js"></script>
+  <script defer src="./js/rates.js"></script>
+  <script defer src="./js/ui.js"></script>
+  <script defer src="./js/animations.js"></script>
+  <script defer src="./js/converter.js"></script>
+  <script defer src="./js/main.js"></script>
+</body>
+</html>

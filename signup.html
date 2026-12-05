@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create your Xionex multi-currency wallet in three guided steps.">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <title>Create account — Xionex</title>
+
+  <!-- Fonts: Sora (500/600/700), IBM Plex Sans (400/500/600), IBM Plex Mono (500) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Shared Stylesheets Only -->
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/auth.css">
+</head>
+<body>
+  <!-- Skip to Main Content -->
+  <a class="skip-link" href="#main-content" data-heuristic="H7">
+    Skip to main content
+  </a>
+
+  <!-- Shared Ambient Backdrop: Slow Emerald Aurora Mesh + Radial-Masked Perspective Grid -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-aurora"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <div class="auth-shell">
+    <!-- Row 1: Unified Header Bar (Desktop & Mobile) -->
+    <header class="auth-topbar" data-stagger-item>
+      <div class="auth-topbar__left">
+        <a class="auth-brand" href="./index.html" aria-label="Xionex home" data-heuristic="H4">
+          <span class="xionex-logo-slot" data-xionex-logo="lockup" data-logo-size="28" data-logo-decorative="true"></span>
+        </a>
+
+        <span class="champagne-badge auth-topbar__badge">Private FX</span>
+      </div>
+
+      <div class="auth-topbar__right">
+        <a class="auth-back-link" href="./index.html" data-heuristic="H3">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="m11 18-6-6 6-6"></path>
+          </svg>
+          Back to home
+        </a>
+      </div>
+    </header>
+
+    <!-- Row 2: Two-Panel Content Area -->
+    <div class="auth-body">
+      <!-- Left Panel: Live Preview Stage (Hidden below 900px width only) -->
+      <aside class="auth-aside" aria-label="Live wallet preview and setup progress">
+        <div class="auth-aside__hero" data-stagger-item>
+          <p class="auth-aside__statement" data-heuristic="H2">
+            Open your wallet<br>
+            in <em class="serif-em">three</em> steps.
+          </p>
+          <p class="auth-aside__sub">
+            Your multi-currency card updates live as you set up.
+          </p>
+        </div>
+
+        <!-- Live Preview Stage: Dotted Map Canvas + Live 3D Card + Setup Checklist -->
+        <div class="auth-showcase auth-showcase--signup" data-world-stage data-stagger-item>
+          <canvas
+            class="auth-map-canvas"
+            data-world-canvas
+            aria-hidden="true"
+          ></canvas>
+
+          <svg
+            class="auth-map-fallback"
+            viewBox="0 0 600 320"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+            data-world-fallback
+            hidden
+          >
+            <defs>
+              <pattern id="xionex-signup-dots" width="10" height="10" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.3" fill="#F4F1EA" fill-opacity="0.35"></circle>
+              </pattern>
+            </defs>
+            <rect width="600" height="320" fill="url(#xionex-signup-dots)" opacity="0.5"></rect>
+            <path d="M475 110 Q445 78 440 125" fill="none" stroke="#3DDC97" stroke-width="1.3" stroke-dasharray="4 4"></path>
+            <path d="M440 125 Q390 62 344 58" fill="none" stroke="#3DDC97" stroke-width="1.3" stroke-dasharray="4 4"></path>
+          </svg>
+
+          <div class="signup-preview-stack">
+            <!-- 3D Virtual Xionex Card — Live Name & Member Since Preview (H1, H6) -->
+            <div class="xcard-stage" data-tilt-stage data-heuristic="H1">
+              <div class="xcard-float">
+                <div class="xcard" data-tilt-card aria-label="Live Xionex card preview" data-heuristic="H6">
+                  <div class="xcard__top">
+                    <span class="xcard__wordmark xionex-logo-slot" data-xionex-logo="lockup" data-logo-size="18" data-logo-decorative="true"></span>
+                    <span class="xcard__tier">Multi-Currency</span>
+                  </div>
+
+                  <div class="xcard__mid">
+                    <span class="xcard__chip"></span>
+                    <svg class="icon xcard__contactless" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M8.5 14.5a5 5 0 0 0 0-5"></path>
+                      <path d="M12 17a8.5 8.5 0 0 0 0-10"></path>
+                      <path d="M15.5 19.5a12 12 0 0 0 0-15"></path>
+                    </svg>
+                  </div>
+
+                  <p class="xcard__number">&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4829</p>
+
+                  <div class="xcard__bottom">
+                    <div class="xcard__meta-group">
+                      <span class="xcard__meta-label">Account</span>
+                      <span class="xcard__meta-val" data-card-preview-name>YOUR NAME</span>
+                    </div>
+                    <div class="xcard__meta-group">
+                      <span class="xcard__meta-label">Member since</span>
+                      <span class="xcard__meta-val" data-card-member-since>DEC 2026</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- "Your setup" Live 3-Step Checklist -->
+            <div class="setup-checklist" aria-label="Setup checklist" data-heuristic="H1">
+              <div class="setup-checklist__header">
+                <span class="eyebrow">Your setup</span>
+                <span class="eyebrow" data-setup-progress-text>0 / 3 complete</span>
+              </div>
+              <ul class="setup-checklist__list">
+                <li class="setup-checklist__item" data-setup-item="1">
+                  <span class="setup-checklist__left">
+                    <span class="setup-checklist__icon" aria-hidden="true" data-setup-icon="1">
+                      <svg class="icon icon--sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle></svg>
+                    </span>
+                    <span>Account details</span>
+                  </span>
+                  <span class="setup-checklist__status" data-setup-status="1">Pending</span>
+                </li>
+
+                <li class="setup-checklist__item" data-setup-item="2">
+                  <span class="setup-checklist__left">
+                    <span class="setup-checklist__icon" aria-hidden="true" data-setup-icon="2">
+                      <svg class="icon icon--sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle></svg>
+                    </span>
+                    <span>Identity verification</span>
+                  </span>
+                  <span class="setup-checklist__status" data-setup-status="2">Pending</span>
+                </li>
+
+                <li class="setup-checklist__item" data-setup-item="3">
+                  <span class="setup-checklist__left">
+                    <span class="setup-checklist__icon" aria-hidden="true" data-setup-icon="3">
+                      <svg class="icon icon--sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle></svg>
+                    </span>
+                    <span>Wallet security</span>
+                  </span>
+                  <span class="setup-checklist__status" data-setup-status="3">Pending</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Panel: Frosted-Glass Multi-Step Signup Card (Internal Scroll Only) -->
+      <main id="main-content" class="auth-main" tabindex="-1">
+        <div class="auth-form-card auth-form-card--signup glass-card" data-stagger-item>
+          <div class="border-beam" aria-hidden="true">
+            <div class="border-beam__runner"></div>
+          </div>
+
+          <div class="auth-form-scroll" data-signup-scroll>
+            <!-- Signup Active View -->
+            <div data-signup-flow>
+              <div class="auth-header">
+                <div class="signup-top-row">
+                  <span class="signup-step-meta" data-step-caption data-heuristic="H1">
+                    Step 1 of 3 &middot; Account
+                  </span>
+                  <button
+                    type="button"
+                    class="btn btn--ghost signup-clear-btn"
+                    data-clear-form
+                    data-heuristic="H3"
+                  >
+                    Clear form
+                  </button>
+                </div>
+
+                <h1 class="auth-header__title" data-heuristic="H2">
+                  Create your <em class="serif-em">account</em>
+                </h1>
+              </div>
+
+              <!-- 3-Step Visual Stepper (Numbered -> Check Icon + Text, H1) -->
+              <ol class="stepper" aria-label="Signup steps" data-stepper data-heuristic="H1">
+                <li class="stepper__item is-active" data-stepper-item="1" aria-current="step">
+                  <span class="stepper__node" data-stepper-node="1">1</span>
+                  <span class="stepper__text">
+                    <span class="stepper__title">Account</span>
+                    <span class="stepper__state" data-stepper-state="1">Current</span>
+                  </span>
+                </li>
+                <li class="stepper__item" data-stepper-item="2">
+                  <span class="stepper__node" data-stepper-node="2">2</span>
+                  <span class="stepper__text">
+                    <span class="stepper__title">Identity</span>
+                    <span class="stepper__state" data-stepper-state="2">Next</span>
+                  </span>
+                </li>
+                <li class="stepper__item" data-stepper-item="3">
+                  <span class="stepper__node" data-stepper-node="3">3</span>
+                  <span class="stepper__text">
+                    <span class="stepper__title">Security</span>
+                    <span class="stepper__state" data-stepper-state="3">Next</span>
+                  </span>
+                </li>
+              </ol>
+
+              <!-- Offline Banner (navigator.onLine — H1) -->
+              <div
+                class="alert-banner"
+                role="status"
+                data-offline-banner
+                data-heuristic="H1"
+                hidden
+              >
+                <div class="alert-banner__body">
+                  <svg class="icon icon--sm alert-banner__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3 2 20h20L12 3Z"></path>
+                    <path d="M12 9v4"></path>
+                    <path d="M12 17h.01"></path>
+                  </svg>
+                  <span>You appear to be offline. Reconnect to create your account.</span>
+                </div>
+              </div>
+
+              <!-- Error Summary (role="alert", focused on failed Continue/Submit — H9) -->
+              <div
+                class="error-summary"
+                role="alert"
+                tabindex="-1"
+                data-signup-error-summary
+                data-heuristic="H9"
+                hidden
+              >
+                <svg class="icon error-summary__icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 8v4"></path>
+                  <path d="M12 16h.01"></path>
+                </svg>
+                <div class="error-summary__content">
+                  <p class="error-summary__title" data-signup-summary-title>Please fix the highlighted fields</p>
+                  <p class="error-summary__text" data-signup-summary-text></p>
+                </div>
+              </div>
+
+              <!-- 3-Step Signup Form -->
+              <form class="auth-form" novalidate data-signup-form data-heuristic="H4">
+                <!-- ================= STEP 1: ACCOUNT ================= -->
+                <section
+                  class="signup-step"
+                  data-step-panel="1"
+                  aria-label="Step 1: Account"
+                  data-heuristic="H8"
+                >
+                  <!-- Full Name -->
+                  <div class="field">
+                    <label for="signup-name" class="field__label" data-heuristic="H6">
+                      <span>Full name</span>
+                    </label>
+                    <input
+                      id="signup-name"
+                      class="input"
+                      type="text"
+                      name="fullName"
+                      autocomplete="name"
+                      maxlength="80"
+                      autofocus
+                      required
+                      placeholder="e.g. Ayesha Khan"
+                      aria-describedby="signup-name-error"
+                      data-field="fullName"
+                      data-heuristic="H4"
+                    >
+                    <p
+                      id="signup-name-error"
+                      class="field__feedback field__feedback--error"
+                      role="alert"
+                      data-error="fullName"
+                      data-heuristic="H9"
+                      hidden
+                    >
+                      <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 8v4"></path>
+                        <path d="M12 16h.01"></path>
+                      </svg>
+                      <span data-error-text="fullName"></span>
+                    </p>
+                  </div>
+
+                  <!-- Email -->
+                  <div class="field">
+                    <label for="signup-email" class="field__label" data-heuristic="H6">
+                      <span>Email</span>
+                    </label>
+                    <input
+                      id="signup-email"
+                      class="input"
+                      type="email"
+                      name="email"
+                      autocomplete="email"
+                      maxlength="120"
+                      required
+                      placeholder="name@domain.com"
+                      aria-describedby="signup-email-error signup-email-checking"
+                      data-field="email"
+                      data-heuristic="H4"
+                    >
+                    <p
+                      id="signup-email-checking"
+                      class="field__checking"
+                      role="status"
+                      data-email-checking
+                      data-heuristic="H1"
+                      hidden
+                    >
+                      <span class="btn__spinner" aria-hidden="true"></span>
+                      <span>Checking email&hellip;</span>
+                    </p>
+                    <p
+                      id="signup-email-error"
+                      class="field__feedback field__feedback--error"
+                      role="alert"
+                      data-error="email"
+                      data-heuristic="H9"
+                      hidden
+                    >
+                      <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 8v4"></path>
+                        <path d="M12 16h.01"></path>
+                      </svg>
+                      <span data-error-text="email"></span>
+                    </p>
+                  </div>
+
+                  <!-- Phone (Dial-code combobox with flag + auto-formatted number) -->
+                  <div class="field">
+                    <label for="signup-phone" class="field__label" data-heuristic="H6">
+                      <span>Phone number</span>
+                      <span class="field__meta" data-heuristic="H2">+92 300 1234567</span>
+                    </label>
+
+                    <div class="phone-row">
+                      <div class="combo" data-dial-combo data-heuristic="H6">
+                        <button
+                          type="button"
+                          class="combo__trigger"
+                          aria-haspopup="listbox"
+                          aria-expanded="false"
+                          aria-label="Country dial code"
+                          data-dial-trigger
+                        >
+                          <span class="combo__value" data-dial-value>
+                            <span data-dial-flag></span>
+                            <span data-dial-code>+92</span>
+                          </span>
+                          <svg class="icon icon--sm combo__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"></path>
+                          </svg>
+                        </button>
+
+                        <div class="combo__menu" data-dial-menu hidden>
+                          <div class="combo__list" role="listbox" aria-label="Dial codes" data-dial-list></div>
+                        </div>
+                      </div>
+
+                      <input
+                        id="signup-phone"
+                        class="input input--mono"
+                        type="tel"
+                        name="phone"
+                        autocomplete="tel-national"
+                        inputmode="numeric"
+                        maxlength="14"
+                        required
+                        placeholder="300 1234567"
+                        aria-describedby="signup-phone-error"
+                        data-field="phone"
+                        data-heuristic="H5"
+                      >
+                    </div>
+
+                    <p
+                      id="signup-phone-error"
+                      class="field__feedback field__feedback--error"
+                      role="alert"
+                      data-error="phone"
+                      data-heuristic="H9"
+                      hidden
+                    >
+                      <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 8v4"></path>
+                        <path d="M12 16h.01"></path>
+                      </svg>
+                      <span data-error-text="phone"></span>
+                    </p>
+                  </div>
+                </section>
+
+                <!-- ================= STEP 2: IDENTITY ================= -->
+                <section
+                  class="signup-step"
+                  data-step-panel="2"
+                  aria-label="Step 2: Identity"
+                  data-heuristic="H8"
+                  hidden
+                >
+                  <p class="signup-step__intro" data-heuristic="H2">
+                    We ask for these to verify your identity and keep your wallet safe.
+                  </p>
+
+                  <!-- CNIC -->
+                  <div class="field">
+                    <div class="field__label">
+                      <span class="field__label-left">
+                        <label for="signup-cnic" data-heuristic="H6">CNIC</label>
+                        <button
+                          type="button"
+                          class="help-tip-btn"
+                          aria-label="Why we ask for your CNIC"
+                          data-tooltip="Required by financial regulations to confirm your identity and protect your transfers from fraud."
+                          data-heuristic="H10"
+                        >
+                          ?
+                        </button>
+                      </span>
+                      <span class="field__meta" data-heuristic="H2">35202-1234567-1</span>
+                    </div>
+
+                    <input
+                      id="signup-cnic"
+                      class="input input--mono"
+                      type="text"
+                      name="cnic"
+                      inputmode="numeric"
+                      maxlength="15"
+                      required
+                      placeholder="00000-0000000-0"
+                      aria-describedby="signup-cnic-error"
+                      data-field="cnic"
+                      data-heuristic="H5"
+                    >
+
+                    <p
+                      id="signup-cnic-error"
+                      class="field__feedback field__feedback--error"
+                      role="alert"
+                      data-error="cnic"
+                      data-heuristic="H9"
+                      hidden
+                    >
+                      <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 8v4"></path>
+                        <path d="M12 16h.01"></path>
+                      </svg>
+                      <span data-error-text="cnic"></span>
+                    </p>
+                  </div>
+
+                  <!-- Date of Birth + Gender (2-column compact row) -->
+                  <div class="field-grid-2">
+                    <div class="field">
+                      <div class="field__label">
+                        <span class="field__label-left">
+                          <label for="signup-dob" data-heuristic="H6">Date of birth</label>
+                          <button
+                            type="button"
+                            class="help-tip-btn"
+                            aria-label="Why we ask for your date of birth"
+                            data-tooltip="Account holders must be at least 18 years old to open a multi-currency wallet."
+                            data-heuristic="H10"
+                          >
+                            ?
+                          </button>
+                        </span>
+                      </div>
+
+                      <input
+                        id="signup-dob"
+                        class="input"
+                        type="date"
+                        name="dob"
+                        autocomplete="bday"
+                        required
+                        aria-describedby="signup-dob-error"
+                        data-field="dob"
+                        data-heuristic="H5"
+                      >
+
+                      <p
+                        id="signup-dob-error"
+                        class="field__feedback field__feedback--error"
+                        role="alert"
+                        data-error="dob"
+                        data-heuristic="H9"
+                        hidden
+                      >
+                        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9"></circle>
+                          <path d="M12 8v4"></path>
+                          <path d="M12 16h.01"></path>
+                        </svg>
+                        <span data-error-text="dob"></span>
+                      </p>
+                    </div>
+
+                    <!-- Gender (No default — Select placeholder invalid until changed) -->
+                    <div class="field">
+                      <label for="signup-gender" class="field__label" data-heuristic="H6">
+                        <span>Gender</span>
+                      </label>
+
+                      <select
+                        id="signup-gender"
+                        class="select"
+                        name="gender"
+                        required
+                        aria-describedby="signup-gender-error"
+                        data-field="gender"
+                        data-heuristic="H5"
+                      >
+                        <option value="" disabled selected>Select</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                      </select>
+
+                      <p
+                        id="signup-gender-error"
+                        class="field__feedback field__feedback--error"
+                        role="alert"
+                        data-error="gender"
+                        data-heuristic="H9"
+                        hidden
+                      >
+                        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9"></circle>
+                          <path d="M12 8v4"></path>
+                          <path d="M12 16h.01"></path>
+                        </svg>
+                        <span data-error-text="gender"></span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Searchable Country Select (Default: Pakistan, not free text) -->
+                  <div class="field">
+                    <label for="signup-country-trigger" class="field__label" data-heuristic="H6">
+                      <span>Country of residence</span>
+                    </label>
+
+                    <div class="combo" data-country-combo data-heuristic="H5">
+                      <input
+                        type="hidden"
+                        name="country"
+                        value="Pakistan"
+                        autocomplete="country-name"
+                        data-field="country"
+                        data-heuristic="H4"
+                      >
+                      <button
+                        id="signup-country-trigger"
+                        type="button"
+                        class="combo__trigger"
+                        role="combobox"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-controls="signup-country-list"
+                        aria-describedby="signup-country-error"
+                        data-country-trigger
+                      >
+                        <span class="combo__value" data-country-display>Pakistan</span>
+                        <svg class="icon icon--sm combo__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="m6 9 6 6 6-6"></path>
+                        </svg>
+                      </button>
+
+                      <div class="combo__menu" data-country-menu hidden>
+                        <div class="combo__search-wrap">
+                          <svg class="icon icon--sm combo__search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-3.5-3.5"></path>
+                          </svg>
+                          <input
+                            type="search"
+                            class="combo__search"
+                            placeholder="Search country..."
+                            aria-label="Search country"
+                            autocomplete="country-name"
+                            data-country-search
+                          >
+                        </div>
+                        <div
+                          id="signup-country-list"
+                          class="combo__list"
+                          role="listbox"
+                          aria-label="Countries"
+                          data-country-list
+                        ></div>
+                      </div>
+                    </div>
+
+                    <p
+                      id="signup-country-error"
+                      class="field__feedback field__feedback--error"
+                      role="alert"
+                      data-error="country"
+                      data-heuristic="H9"
+                      hidden
+                    >
+                      <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 8v4"></path>
+                        <path d="M12 16h.01"></path>
+                      </svg>
+                      <span data-error-text="country"></span>
+                    </p>
+                  </div>
+                </section>
+
+                <!-- ================= STEP 3: SECURITY & REVIEW ================= -->
+                <section
+                  class="signup-step"
+                  data-step-panel="3"
+                  aria-label="Step 3: Security and review"
+                  data-heuristic="H8"
+                  hidden
+                >
+                  <!-- Password -->
+                  <div class="field">
+                    <label for="signup-password" class="field__label" data-heuristic="H6">
+                      <span>Password</span>
+                    </label>
+                    <div class="password-field">
+                      <input
+                        id="signup-password"
+                        class="input"
+                        type="password"
+                        name="password"
+                        autocomplete="new-password"
+                        maxlength="128"
+                        required
+                        placeholder="Create a strong password"
+                        aria-describedby="signup-password-error signup-password-rules"
+                        data-field="password"
+                        data-heuristic="H4"
+                      >
+                      <button
+                        type="button"
+                        class="btn btn--ghost btn--icon password-field__toggle"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                        data-signup-toggle-pw="password"
+                        data-heuristic="H3"
+                      >
+                        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      </button>
+                    </div>
+
+                    <!-- Live Strength Meter (Text + Bar, H1) -->
+                    <div class="strength" data-strength-meter data-heuristic="H1">
+                      <div class="strength__top">
+                        <span>Password strength</span>
+                        <span class="strength__label" data-strength-label>Not set</span>
+                      </div>
+                      <div class="strength__bars" aria-hidden="true">
+                        <span class="strength__bar" data-strength-bar="1"></span>
+                        <span class="strength__bar" data-strength-bar="2"></span>
+                        <span class="strength__bar" data-strength-bar="3"></span>
+                        <span class="strength__bar" data-strength-bar="4"></span>
+                      </div>
+                    </div>
+
+                    <!-- Live Password Rule Checklist (H6, H10) -->
+                    <ul
+                      id="signup-password-rules"
+                      class="rule-list"
+                      aria-label="Password requirements"
+                      data-password-rules
+                      data-heuristic="H10"
+                    >
+                      <li class="rule-list__item" data-pw-rule="length" data-heuristic="H6">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle></svg>
+                        <span>8+ characters</span>
+                      </li>
+                      <li class="rule-list__item" data-pw-rule="case">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle></svg>
+                        <span>Upper &amp; lowercase</span>
+                      </li>
+                      <li class="rule-list__item" data-pw-rule="number">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle></svg>
+                        <span>At least 1 number</span>
+                      </li>
+                      <li class="rule-list__item" data-pw-rule="symbol">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle></svg>
+                        <span>At least 1 symbol</span>
+                      </li>
+                    </ul>
+
+                    <p
+                      id="signup-password-error"
+                      class="field__feedback field__feedback--error"
+                      role="alert"
+                      data-error="password"
+                      data-heuristic="H9"
+                      hidden
+                    >
+                      <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 8v4"></path>
+                        <path d="M12 16h.01"></path>
+                      </svg>
+                      <span data-error-text="password"></span>
+                    </p>
+                  </div>
+
+                  <!-- Confirm Password -->
+                  <div class="field">
+                    <label for="signup-confirm" class="field__label" data-heuristic="H6">
+                      <span>Confirm password</span>
+                    </label>
+                    <div class="password-field">
+                      <input
+                        id="signup-confirm"
+                        class="input"
+                        type="password"
+                        name="confirmPassword"
+                        autocomplete="new-password"
+                        maxlength="128"
+                        required
+                        placeholder="Re-enter your password"
+                        aria-describedby="signup-confirm-error"
+                        data-field="confirmPassword"
+                        data-heuristic="H5"
+                      >
+                      <button
+                        type="button"
+                        class="btn btn--ghost btn--icon password-field__toggle"
+                        aria-label="Show confirm password"
+                        aria-pressed="false"
+                        data-signup-toggle-pw="confirmPassword"
+                        data-heuristic="H3"
+                      >
+                        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      </button>
+                    </div>
+
+                    <p
+                      id="signup-confirm-error"
+                      class="field__feedback field__feedback--error"
+                      role="alert"
+                      data-error="confirmPassword"
+                      data-heuristic="H9"
+                      hidden
+                    >
+                      <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 8v4"></path>
+                        <path d="M12 16h.01"></path>
+                      </svg>
+                      <span data-error-text="confirmPassword"></span>
+                    </p>
+                  </div>
+
+                  <!-- Terms & Privacy Checkbox (Unchecked by default — H5, Modal — H10) -->
+                  <div class="field">
+                    <label class="checkbox terms-checkbox" data-heuristic="H5">
+                      <input
+                        id="signup-terms"
+                        type="checkbox"
+                        class="checkbox__input"
+                        name="terms"
+                        data-field="terms"
+                      >
+                      <span>
+                        I agree to the
+                        <button
+                          type="button"
+                          class="inline-link-btn"
+                          data-open-legal="terms"
+                          data-heuristic="H10"
+                        >Terms of Service</button>
+                        and
+                        <button
+                          type="button"
+                          class="inline-link-btn"
+                          data-open-legal="privacy"
+                          data-heuristic="H10"
+                        >Privacy Policy</button>.
+                      </span>
+                    </label>
+                    <p
+                      id="signup-terms-error"
+                      class="field__feedback field__feedback--error"
+                      role="alert"
+                      data-error="terms"
+                      data-heuristic="H9"
+                      hidden
+                    >
+                      <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 8v4"></path>
+                        <path d="M12 16h.01"></path>
+                      </svg>
+                      <span data-error-text="terms"></span>
+                    </p>
+                  </div>
+
+                  <!-- Review Summary with Edit Links (H3, H6) -->
+                  <div class="review-box" aria-label="Review your details" data-review-box data-heuristic="H6">
+                    <div class="review-box__head">
+                      <span class="eyebrow">Review details</span>
+                      <span class="review-box__edit-group">
+                        <button
+                          type="button"
+                          class="btn btn--ghost review-box__edit"
+                          data-jump-step="1"
+                          data-heuristic="H3"
+                        >
+                          Edit account
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn--ghost review-box__edit"
+                          data-jump-step="2"
+                          data-heuristic="H3"
+                        >
+                          Edit identity
+                        </button>
+                      </span>
+                    </div>
+                    <div class="review-box__grid">
+                      <div class="review-box__item">
+                        <span class="review-box__key">Name</span>
+                        <span class="review-box__val" data-review-val="fullName">&mdash;</span>
+                      </div>
+                      <div class="review-box__item">
+                        <span class="review-box__key">Email</span>
+                        <span class="review-box__val num" data-review-val="email">&mdash;</span>
+                      </div>
+                      <div class="review-box__item">
+                        <span class="review-box__key">Phone</span>
+                        <span class="review-box__val num" data-review-val="phone">&mdash;</span>
+                      </div>
+                      <div class="review-box__item">
+                        <span class="review-box__key">CNIC</span>
+                        <span class="review-box__val num" data-review-val="cnic">&mdash;</span>
+                      </div>
+                      <div class="review-box__item">
+                        <span class="review-box__key">Date of birth</span>
+                        <span class="review-box__val num" data-review-val="dob">&mdash;</span>
+                      </div>
+                      <div class="review-box__item">
+                        <span class="review-box__key">Gender &middot; Country</span>
+                        <span class="review-box__val" data-review-val="identityMeta">&mdash;</span>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Step Navigation (Back + Single Primary Continue/Submit) -->
+                <div class="signup-nav-wrap">
+                  <p class="signup-nav-hint" data-continue-hint data-heuristic="H5">
+                    Complete the highlighted fields to continue
+                  </p>
+                  <div class="signup-nav">
+                    <button
+                      type="button"
+                      class="btn btn--secondary"
+                      data-step-back
+                      data-heuristic="H3"
+                      hidden
+                    >
+                      Back
+                    </button>
+
+                    <button
+                      type="submit"
+                      class="btn btn--primary btn--lg"
+                      disabled
+                      data-step-next
+                      data-heuristic="H8"
+                    >
+                      <span
+                        class="btn__spinner"
+                        data-signup-spinner
+                        data-heuristic="H1"
+                        hidden
+                        aria-hidden="true"
+                      ></span>
+                      <span data-step-next-label>Continue</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <p class="auth-switch" style="margin-top: 10px;" data-heuristic="H2">
+                Already have an account?
+                <a class="auth-link" href="./login.html">Sign in</a>
+              </p>
+            </div>
+
+            <!-- ================= SUCCESS SCREEN ================= -->
+            <div class="signup-success" data-signup-success hidden>
+              <span class="signup-success__badge">
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="m9 12 2 2 4-4"></path>
+                </svg>
+                Account created
+              </span>
+
+              <div class="auth-header">
+                <h2 class="auth-header__title">
+                  Welcome to <em class="serif-em">Xionex</em>
+                </h2>
+                <p class="auth-header__sub">
+                  Your multi-currency demo wallet is ready.
+                </p>
+              </div>
+
+              <div class="signup-success__summary">
+                <div class="signup-success__row" style="flex-direction:column; align-items:flex-start; gap:8px; padding-bottom:12px; border-bottom:var(--border-width) solid var(--color-border);" data-heuristic="H2">
+                  <span style="font-size:var(--type-body-s); color:var(--color-text);">
+                    Your Xionex ID is
+                  </span>
+                  <div class="xid-chip" data-heuristic="H4">
+                    <span class="xid-chip__code" data-success-val="xionexId">XNX-0000-0000</span>
+                    <button type="button" class="xid-chip__copy" aria-label="Copy your Xionex ID" data-copy-signup-xid data-heuristic="H1">
+                      <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                    </button>
+                  </div>
+                  <span class="text-muted" style="font-size:0.75rem;">Share it to receive money. It never changes.</span>
+                </div>
+                <div class="signup-success__row">
+                  <span class="text-muted">Account holder</span>
+                  <strong data-success-val="fullName"></strong>
+                </div>
+                <div class="signup-success__row">
+                  <span class="text-muted">Email</span>
+                  <span class="num" data-success-val="email"></span>
+                </div>
+                <div class="signup-success__row">
+                  <span class="text-muted">Phone</span>
+                  <span class="num" data-success-val="phone"></span>
+                </div>
+                <div class="signup-success__row">
+                  <span class="text-muted">Country</span>
+                  <span data-success-val="country"></span>
+                </div>
+                <div class="signup-success__row">
+                  <span class="text-muted">Security</span>
+                  <span class="num text-accent">SHA-256 salted</span>
+                </div>
+              </div>
+
+              <a
+                class="btn btn--primary btn--lg btn--full"
+                href="./login.html"
+                data-continue-signin
+              >
+                Continue to sign in
+              </a>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Row 3: Single Unified Full-Width Footer (Same Baseline as login.html) -->
+    <footer class="auth-footer" aria-label="Authentication footer">
+      <div class="auth-footer__left">
+        <span>Lahore &middot; Dubai &middot; London</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>Mid-market desk</span>
+      </div>
+      <div class="auth-footer__right">
+        <span>&copy; 2026 Xionex</span>
+        <div class="auth-footer__links" data-heuristic="H10">
+          <a class="auth-footer__link" href="./index.html#help">Help</a>
+          <span aria-hidden="true">&middot;</span>
+          <a class="auth-footer__link" href="mailto:support@xionex.com">support@xionex.com</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Terms & Privacy Modal (Esc closes — H3, H10) -->
+  <div
+    id="legal-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="legal-modal-title"
+    data-heuristic="H10"
+    hidden
+  >
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="legal-modal-title" class="modal__title" data-legal-title>Terms of Service &amp; Privacy</h2>
+        <button
+          type="button"
+          class="btn btn--ghost btn--icon"
+          aria-label="Close modal"
+          data-modal-close
+          data-heuristic="H3"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <div class="legal-copy" data-legal-body>
+          <div>
+            <h3>Demo Account Terms</h3>
+            <p>
+              Xionex is running in simulated demo mode. No real funds are moved, and account records are stored locally in your browser using salted SHA-256 password hashes.
+            </p>
+          </div>
+          <div>
+            <h3>Identity &amp; Privacy</h3>
+            <p>
+              Identity details (CNIC, date of birth, and country) validate format and age eligibility locally in this session. Passwords are never saved to session drafts or stored in plain text.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--secondary btn--sm" data-modal-close>
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Live Region -->
+  <div
+    class="toast-region"
+    id="toast-region"
+    role="region"
+    aria-label="Notifications"
+    aria-live="polite"
+    aria-atomic="false"
+  ></div>
+
+  <!-- Shared Vanilla JS Modules -->
+  <script type="module" src="./js/shared/validators.js"></script>
+  <script type="module" src="./js/shared/strength.js"></script>
+  <script type="module" src="./js/shared/xid.js"></script>
+  <script defer src="./js/shared/logo.js"></script>
+  <script defer src="./js/config/currencies.js"></script>
+  <script defer src="./js/rates.js"></script>
+  <script defer src="./js/ui.js"></script>
+  <script defer src="./js/fx.js"></script>
+  <script defer src="./js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Xionex">
+  <defs>
+    <linearGradient id="xnx-mark-top" gradientUnits="userSpaceOnUse" x1="10" y1="26" x2="55" y2="9">
+      <stop offset="0%" stop-color="#F4F1EA"/>
+      <stop offset="100%" stop-color="#3DDC97"/>
+    </linearGradient>
+    <linearGradient id="xnx-mark-bot" gradientUnits="userSpaceOnUse" x1="10" y1="54" x2="54" y2="38">
+      <stop offset="0%" stop-color="#E6D3A3" stop-opacity="1"/>
+      <stop offset="58%" stop-color="#E6D3A3" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#E6D3A3" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 26 H31 L50 12.8" stroke="url(#xnx-mark-top)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="55,9.3 44.3,9.9 50.7,19.1" fill="#3DDC97"/>
+  <path d="M54 38 H33 L14 51.2" stroke="url(#xnx-mark-bot)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="9,54.7 19.7,54.1 13.3,44.9" fill="#E6D3A3"/>
+</svg>
