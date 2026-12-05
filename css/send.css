@@ -1223,6 +1223,84 @@ html.is-motion-paused .result-pending-bar {
   }
 }
 
+@media (max-width: 640px) {
+  .send-step-card {
+    padding: 16px;
+  }
+
+  .money-box {
+    padding: 14px;
+    gap: 8px;
+  }
+
+  .money-box__head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .money-box__row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .money-box__input,
+  .money-box__readonly {
+    width: 100%;
+    text-align: left;
+    font-size: clamp(1.5rem, 7.5vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .wallet-picker {
+    width: 100%;
+  }
+
+  .wallet-picker__trigger {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .wallet-picker__menu {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .rate-bridge {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .limits-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .send-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .send-actions > .btn,
+  .send-continue-wrap,
+  .send-continue-wrap .btn {
+    width: 100%;
+  }
+
+  .send-continue-wrap {
+    align-items: stretch;
+  }
+
+  .send-continue-reason {
+    text-align: left;
+  }
+}
+
 
 /* ==========================================================================
    Xionex ID, Email Lookup & Inline QR Scanner (Step 1 Extensions)
