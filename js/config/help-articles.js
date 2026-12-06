@@ -131,7 +131,7 @@
       updatedAt: UPDATED_DATE,
       steps: [
         "The mid-market rate is the midpoint between buy and sell prices on global currency markets.",
-        "Xionex never hides a markup inside the exchange rate — you see the live mid-market rate up front.",
+        "Xionex never hides a markup inside the exchange rate — you see the interbank mid-market reference rate up front.",
         "Any fee is shown on its own transparent line before you confirm.",
       ],
       body: "In this Xionex demo workspace, live rates for USD, PKR, AED, SAR, GBP, EUR, and CAD are simulated locally with realistic ticks so you can test conversions, charts, and rate alerts offline or online with no real money.",
@@ -164,7 +164,7 @@
         "Choose a currency pair, pick Above or Below, and enter a target within ±20% of the current rate.",
         "Toggle any alert on or off with its switch, or remove it with a 6-second Undo toast.",
       ],
-      body: "When the simulated rate crosses your target (or when you test with ?debug=alert), Xionex marks the alert as Reached with a timestamp and adds an unread notification to the top-bar bell. This is a demo feature.",
+      body: "When the market reference rate crosses your target (or when you test with ?debug=alert), Xionex marks the alert as Reached with a timestamp and adds an unread notification to the top-bar bell. This is a demo feature.",
       keywords: ["alert", "target", "notify", "notification", "above", "below", "chart"],
       related: ["exchange-mid-market-rate", "exchange-how-rate-lock-works", "exchange-reverse-quote"],
     },

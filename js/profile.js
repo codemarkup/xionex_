@@ -10,6 +10,7 @@
    ========================================================================== */
 
 import { maskEmail } from "./shared/mask.js";
+import { escapeHtml, safeUrl } from "./shared/escape.js";
 import { renderDetailsSection } from "./profile/details.js";
 import { renderVerificationSection } from "./profile/verification.js";
 import { renderSecuritySection } from "./profile/security.js";
@@ -428,8 +429,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="prof-header__left">
           <div class="prof-avatar" aria-hidden="true">
             ${
-              p.photoDataUrl
-                ? `<img src="${escapeHtml(p.photoDataUrl)}" alt="">`
+              safeUrl(p.photoDataUrl)
+                ? `<img src="${escapeHtml(safeUrl(p.photoDataUrl))}" alt="">`
                 : `<span>${escapeHtml(initialsOf(p.fullName))}</span>`
             }
           </div>

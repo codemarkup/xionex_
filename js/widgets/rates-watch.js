@@ -112,9 +112,10 @@
 
     const updateAgeLabel = () => {
       const ageEl = slotEl.querySelector("[data-watch-updated]");
-      if (!ageEl) return;
-      const secs = Math.max(0, Math.floor((Date.now() - Xionex.rates.getLastUpdated()) / 1000));
-      ageEl.textContent = secs < 60 ? `Updated ${secs}s ago` : `Updated ${Math.floor(secs / 60)}m ago`;
+      if (!ageEl || !Xionex.rates) return;
+      ageEl.textContent = Xionex.rates.getStatusLabel
+        ? Xionex.rates.getStatusLabel()
+        : "Market rates";
     };
 
     const renderContent = () => {
@@ -128,11 +129,12 @@
 
       const rowsHtml = WATCH_BASES.map((base) => {
         const meta = Xionex.currencies ? Xionex.currencies.get(base) : null;
-        const rate = Xionex.rates.getRate(base, "PKR") || 0;
+        const rate = Xionex.rates.getRate(base, "PKR");
         const hist = histories[base];
-        const first = hist[0] || rate;
-        const pct = first > 0 ? ((rate - first) / first) * 100 : 0;
-        const dir = pct > 0.005 ? "up" : pct < -0.005 ? "down" : "flat";
+        const delta = Xionex.rates.getPairDelta(base, "PKR");
+        const hasDelta = delta && delta.percent !== null && Number.isFinite(delta.percent);
+        const pct = hasDelta ? delta.percent : 0;
+        const dir = hasDelta ? delta.direction : "none";
         const sign = dir === "up" ? "+" : dir === "down" ? "-" : "";
         const icon = dir === "up" ? arrowUp : dir === "down" ? arrowDown : arrowFlat;
         const cls =
@@ -151,7 +153,7 @@
             type="button"
             class="rates-watch__row"
             data-watch-pair="${base}:PKR"
-            aria-label="Exchange ${base} to PKR at ${rateStr}, ${dir} ${Math.abs(pct).toFixed(2)} percent"
+            aria-label="Exchange ${base} to PKR at ${rateStr}"
             data-heuristic="H6"
           >
             ${flagHtml}
@@ -162,10 +164,11 @@
             ${buildSparkSvg(hist, dir === "down")}
             <span class="rates-watch__nums">
               <span class="rates-watch__rate">${rateStr}</span>
-              <span class="${cls}">
-                ${icon}
-                <span>${sign}${Math.abs(pct).toFixed(2)}%</span>
-              </span>
+              ${
+                hasDelta
+                  ? `<span class="${cls}">${icon}<span>${sign}${Math.abs(pct).toFixed(2)}%</span></span>`
+                  : ""
+              }
             </span>
           </button>
         `;
@@ -175,16 +178,16 @@
         <section class="widget-panel" aria-labelledby="rates-watch-title">
           <div class="widget-panel__head">
             <div class="widget-panel__title-group">
-              <h2 id="rates-watch-title" class="eyebrow">Live rates</h2>
+              <h2 id="rates-watch-title" class="eyebrow">Market rates</h2>
               <button
                 type="button"
                 class="help-tip-btn"
                 aria-label="What is the mid-market rate?"
-                data-tooltip="Mid-market rate: the real global exchange rate with zero markup. Click any pair to prefill Exchange."
+                data-tooltip="Interbank mid-market reference rate. It can differ from the rate shown by a local money changer."
                 data-heuristic="H10"
               >?</button>
             </div>
-            <span class="widget-panel__meta" data-watch-updated data-heuristic="H1">Updated 0s ago</span>
+            <span class="widget-panel__meta" data-watch-updated data-heuristic="H1">${Xionex.rates.getStatusLabel ? Xionex.rates.getStatusLabel() : ""}</span>
           </div>
 
           ${

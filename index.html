@@ -324,7 +324,7 @@
         <div class="converter-band__head">
           <h2 id="converter-heading" class="converter-band__title">Try the converter</h2>
           <p class="converter-band__sub" data-heuristic="H2">
-            Check the live mid-market rate and exact fee across seven currencies before you sign up.
+            Check the mid-market reference rate and exact fee across seven currencies before you sign up.
           </p>
         </div>
 
@@ -539,12 +539,12 @@
             <!-- Live Rate Row + Swap Button (H3, H7) -->
             <div class="converter__ledger-header" data-rate-details>
               <div class="converter__rate-line">
-                <span class="num" data-rate-text>1 USD = 278.45 PKR</span>
+                <span class="num" data-rate-text>1 USD = — PKR</span>
                 <button
                   type="button"
                   class="converter__info-btn"
                   aria-label="What is the mid-market rate?"
-                  data-tooltip="The real exchange rate banks trade at — with zero hidden markup added by Xionex."
+                  data-tooltip="Interbank mid-market reference rate. It can differ from the rate shown by a local money changer."
                   data-heuristic="H2"
                 >
                   <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
@@ -678,6 +678,7 @@
               <span class="btn__spinner" data-cta-spinner data-heuristic="H1" hidden aria-hidden="true"></span>
               <span data-cta-label>Get started</span>
             </button>
+            <p class="text-muted" style="font-size:0.75rem;text-align:center;margin:8px 0 0;">Reference rates. Demo only.</p>
           </div>
         </div>
         </div>
@@ -957,6 +958,7 @@
             </div>
           </article>
         </div>
+        <p class="text-muted" style="font-size:0.75rem;text-align:center;margin:12px 0 0;">Reference rates. Demo only.</p>
       </div>
     </section>
 
@@ -1008,7 +1010,7 @@
                     </svg>
                   </button>
                 </dt>
-                <dd class="pricing-example-row__val num" data-pricing-send-rate>1 USD = 278.45 PKR</dd>
+                <dd class="pricing-example-row__val num" data-pricing-send-rate>—</dd>
               </div>
 
               <div class="pricing-example-row">
@@ -1038,7 +1040,7 @@
 
               <div class="pricing-example-row pricing-example-row--highlight">
                 <dt class="pricing-example-row__label">They get</dt>
-                <dd class="pricing-example-row__val num text-accent" data-pricing-send-get>2,78,450.00 PKR</dd>
+                <dd class="pricing-example-row__val num text-accent" data-pricing-send-get>—</dd>
               </div>
 
               <div class="pricing-example-row">
@@ -1072,7 +1074,7 @@
                     </svg>
                   </button>
                 </dt>
-                <dd class="pricing-example-row__val num" data-pricing-ex-rate>1 USD = 278.45 PKR</dd>
+                <dd class="pricing-example-row__val num" data-pricing-ex-rate>—</dd>
               </div>
 
               <div class="pricing-example-row">
@@ -1101,7 +1103,7 @@
 
               <div class="pricing-example-row pricing-example-row--highlight">
                 <dt class="pricing-example-row__label">You get</dt>
-                <dd class="pricing-example-row__val num text-accent" data-pricing-ex-get>2,78,450.00 PKR</dd>
+                <dd class="pricing-example-row__val num text-accent" data-pricing-ex-get>—</dd>
               </div>
             </dl>
 
@@ -1110,6 +1112,7 @@
             </p>
           </article>
         </div>
+        <p class="text-muted" style="font-size:0.75rem;text-align:center;margin:12px 0 0;">Reference rates. Demo only.</p>
       </div>
     </section>
 

@@ -3,7 +3,7 @@
    - Builds the five complete 390x844 real UI screens using app tokens
    - User: Saad Mehmood, Xionex ID: XNX-4829-1037
    - Real scannable QR generated via /js/shared/qr.js
-   - Live USD->PKR conversion from window.Xionex.rates (fallback 278.31)
+   - USD->PKR conversion computed at runtime from window.Xionex.rates
    - Maintains uniform transform: scale() via ResizeObserver (never rotated/tilted)
    ========================================================================== */
 
@@ -57,7 +57,7 @@ export function getUsdPkrRate() {
     const r = window.Xionex.rates.getRate("USD", "PKR");
     if (Number.isFinite(r) && r > 0) return r;
   }
-  return 278.31;
+  return null;
 }
 
 export function formatMoney(val, decimals = 2) {
@@ -79,7 +79,10 @@ export function mountPhoneScreens(canvasEl, clipEl) {
   }
 
   const rate = getUsdPkrRate();
-  const converted = formatMoney(100 * rate, 2);
+  const rateFmt = rate && window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(rate) : "—";
+  const converted = rate ? formatMoney(100 * rate, 2) : "—";
+  const demoSendAmt = 25000;
+  const demoSendFee = formatMoney(demoSendAmt * 0.0035, 2);
 
   canvasEl.innerHTML = `
     <!-- SCREEN 0: HOME -->
@@ -160,7 +163,7 @@ export function mountPhoneScreens(canvasEl, clipEl) {
           </div>
           <div class="p-summary-row">
             <span class="p-summary-row__k">Fee</span>
-            <span class="p-summary-row__v">PKR 87.50</span>
+            <span class="p-summary-row__v">PKR ${demoSendFee}</span>
           </div>
           <div class="p-summary-row">
             <span class="p-summary-row__k">They get</span>
@@ -218,7 +221,7 @@ export function mountPhoneScreens(canvasEl, clipEl) {
           </div>
 
           <div class="p-lock-row" data-heuristic="H1">
-            <span class="p-label" style="color:#f4f6f9;">1 USD = ${rate.toFixed(2)} PKR</span>
+            <span class="p-label" style="color:#f4f6f9;" data-p-ex-rate>1 USD = ${rateFmt} PKR</span>
             <span class="p-lock-pill">
               <svg width="24" height="24" viewBox="0 0 24 24" style="display:block;">
                 <circle cx="12" cy="12" r="9.5" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2.4"></circle>

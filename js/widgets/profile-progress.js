@@ -15,6 +15,25 @@
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/`/g, "&#96;");
+  }
+
+  function safeUrl(raw) {
+    const s = String(raw == null ? "" : raw).trim().replace(/[\u0000-\u001F\u007F]+/g, "");
+    if (!s) return "#";
+    if (s.startsWith("#") || s.startsWith("./") || s.startsWith("../") || (s.startsWith("/") && !s.startsWith("//"))) return s;
+    const l = s.toLowerCase();
+    if (l.startsWith("https://") || l.startsWith("http://") || l.startsWith("mailto:")) return s;
+    return "#";
+  }
+
   function isMotionOff() {
     return (
       reducedMotionQuery.matches ||
@@ -195,8 +214,8 @@
           return `
             <a
               class="profile-check-item"
-              href="${step.href}"
-              data-profile-route="${step.href}"
+              href="${escapeHtml(safeUrl(step.href))}"
+              data-profile-route="${escapeHtml(safeUrl(step.href))}"
             >
               <span class="profile-check-item__left">
                 <svg class="icon icon--sm text-muted" viewBox="0 0 24 24" aria-hidden="true">

@@ -59,7 +59,7 @@ export function renderAmountStep(container, state, callbacks) {
       return;
     }
     if (forceNew || !state.rateLock || state.rateLock.from !== state.walletCode) {
-      const liveRate = (rates && rates.getRate(state.walletCode, "PKR")) || 278.45;
+      const liveRate = (rates && rates.getRate(state.walletCode, "PKR")) || 0;
       state.rateLock = {
         from: state.walletCode,
         to: "PKR",
@@ -76,7 +76,7 @@ export function renderAmountStep(container, state, callbacks) {
 
   const getActiveRate = () => {
     if (state.walletCode === "PKR") return 1;
-    return (state.rateLock && state.rateLock.rate) || (rates && rates.getRate(state.walletCode, "PKR")) || 278.45;
+    return (state.rateLock && state.rateLock.rate) || (rates && rates.getRate(state.walletCode, "PKR")) || 0;
   };
 
   const getQuote = () => {

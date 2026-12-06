@@ -10,14 +10,7 @@
    - Topic chips (remembered in store preferences — H6)
    ========================================================================== */
 
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+import { escapeHtml } from "../shared/escape.js";
 
 function sanitiseQuery(raw) {
   return String(raw || "")
@@ -32,7 +25,7 @@ function highlightMatch(text, query) {
     .trim()
     .split(/\s+/)
     .filter((t) => t.length >= 2)
-    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    .map((t) => escapeHtml(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   if (!tokens.length) return safe;
   const re = new RegExp(`(${tokens.join("|")})`, "gi");
   return safe.replace(re, "<mark>$1</mark>");

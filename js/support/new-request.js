@@ -14,6 +14,8 @@
      and ?debug=sendfail Retry
    ========================================================================== */
 
+import { escapeHtml, safeUrl } from "../shared/escape.js";
+
 export const SUPPORT_CATEGORIES = [
   "Money hasn't arrived",
   "Wrong amount or fee",
@@ -819,8 +821,8 @@ export function createNewRequestController(drawerEls, callbacks = {}) {
                                 <div class="sup-file-item">
                                   <div class="sup-file-item__left">
                                     ${
-                                      f.thumbUrl
-                                        ? `<img class="sup-file-thumb" src="${escapeHtml(f.thumbUrl)}" alt="">`
+                                      safeUrl(f.thumbUrl)
+                                        ? `<img class="sup-file-thumb" src="${escapeHtml(safeUrl(f.thumbUrl))}" alt="">`
                                         : `<span class="sup-file-thumb" aria-hidden="true"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>`
                                     }
                                     <div style="min-width:0; flex:1;">

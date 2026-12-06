@@ -105,6 +105,56 @@ export function renderExchangeReview(container, state, callbacks) {
       toBalance: toW ? Number(toW.balance) || 0 : 0,
     };
 
+    // BACKEND HOOK: route Exchange commit through Supabase exchange RPC when enabled
+    if (window.XionexBackend && window.XionexBackend.enabled && window.XionexBackend.money) {
+      const forceFail = new URLSearchParams(window.location.search).getAll("debug").includes("fail");
+      window.XionexBackend.money
+        .exchange({
+          from: state.fromCode,
+          to: state.toCode,
+          pay: q.youPay,
+          rate: lock ? lock.rate : q.midRate,
+          key: state.idempotencyKey,
+          forceFail,
+        })
+        .then(async (res) => {
+          if (!res.ok) {
+            submitting = false;
+            if (res.code === "not_authenticated") {
+              if (store) store.setAuthNotice("Please sign in to continue");
+              window.location.replace("./login.html");
+              return;
+            }
+            if (res.code === "network_error") {
+              await window.XionexBackend.money.getWallets();
+              errorMsg = "Couldn't exchange right now. Your wallet balance was not debited — try again.";
+            } else if (res.code === "insufficient_balance") {
+              const balStr = `${state.fromCode} ${fmt(fromW ? fromW.balance : 0, state.fromCode)}`;
+              errorMsg = `You have ${balStr}. Enter ${balStr} or less, or Add money.`;
+            } else {
+              errorMsg = res.error || "Exchange failed.";
+            }
+            render();
+            return;
+          }
+          const tx = res.transaction || {
+            ref: (res.data && res.data.reference) || "XN-000001",
+            type: "Exchange",
+            status: forceFail ? "Failed" : "Completed",
+            currency: state.fromCode,
+            targetCurrency: state.toCode,
+            amount: -q.youPay,
+            receiveAmount: q.youGet,
+            fee: q.fee,
+            rate: lock ? lock.rate : q.midRate,
+            createdAt: new Date().toISOString(),
+          };
+          state.completedRef = tx.ref;
+          callbacks.onSubmitted(tx);
+        });
+      return;
+    }
+
     const res = store.exchange({
       fromCode: state.fromCode,
       toCode: state.toCode,
@@ -219,8 +269,8 @@ export function renderExchangeReview(container, state, callbacks) {
                     <path d="M12 16h.01"></path>
                   </svg>
                   <span class="num">
-                    Rate changed from 1 ${escapeHtml(state.fromCode)} = ${Number(rateChangePrompt.oldRate).toFixed(4)} ${escapeHtml(state.toCode)}
-                    to <strong>1 ${escapeHtml(state.fromCode)} = ${Number(rateChangePrompt.newRate).toFixed(4)} ${escapeHtml(state.toCode)}</strong>.
+                    Rate changed from 1 ${escapeHtml(state.fromCode)} = ${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(rateChangePrompt.oldRate) : rateChangePrompt.oldRate} ${escapeHtml(state.toCode)}
+                    to <strong>1 ${escapeHtml(state.fromCode)} = ${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(rateChangePrompt.newRate) : rateChangePrompt.newRate} ${escapeHtml(state.toCode)}</strong>.
                   </span>
                 </div>
                 <button type="button" class="btn btn--primary btn--sm" data-ex-accept-rate data-heuristic="H3">Accept new rate</button>
@@ -242,7 +292,7 @@ export function renderExchangeReview(container, state, callbacks) {
             `
             : `
               <div class="rate-bridge" data-heuristic="H1">
-                <span class="num">1 ${escapeHtml(state.fromCode)} = ${Number(lock.rate).toFixed(2)} ${escapeHtml(state.toCode)}</span>
+                <span class="num">1 ${escapeHtml(state.fromCode)} = ${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(lock.rate) : lock.rate} ${escapeHtml(state.toCode)}</span>
                 <span class="num" data-ex-rev-timer>Rate locked for ${formatTimer(secs)}</span>
               </div>
             `
@@ -277,7 +327,7 @@ export function renderExchangeReview(container, state, callbacks) {
           <div class="send-summary__list">
             <div class="send-summary__row">
               <span class="send-summary__label">Exchange rate</span>
-              <span class="send-summary__val num">1 ${escapeHtml(state.fromCode)} = ${Number(activeRate || (q ? q.midRate : 1)).toFixed(2)} ${escapeHtml(state.toCode)}</span>
+              <span class="send-summary__val num">1 ${escapeHtml(state.fromCode)} = ${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(activeRate || (q ? q.midRate : 1)) : Number(activeRate || (q ? q.midRate : 1))} ${escapeHtml(state.toCode)}</span>
             </div>
             <div class="send-summary__row">
               <span class="send-summary__label">You get</span>
@@ -339,13 +389,14 @@ export function renderExchangeReview(container, state, callbacks) {
         const oldRate = lock ? Number(lock.rate) : 0;
         const freshLock = store.lockRate(state.fromCode, state.toCode, 30000);
         const newRate = freshLock ? Number(freshLock.rate) : oldRate;
+        const fR = (v) => (window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(v) : String(v));
         if (oldRate > 0 && Math.abs(newRate - oldRate) > 1e-6) {
           rateChangePrompt = { oldRate, newRate, newLock: freshLock };
-          liveAnnouncement = `Rate updated from ${oldRate.toFixed(4)} to ${newRate.toFixed(4)}. Accept the new rate to continue.`;
+          liveAnnouncement = `Rate updated from ${fR(oldRate)} to ${fR(newRate)}. Accept the new rate to continue.`;
         } else {
           state.rateLock = freshLock;
           rateChangePrompt = null;
-          liveAnnouncement = `Rate refreshed at ${newRate.toFixed(2)}.`;
+          liveAnnouncement = `Rate refreshed at ${fR(newRate)}.`;
           callbacks.onStateChange();
         }
         render();
@@ -358,7 +409,8 @@ export function renderExchangeReview(container, state, callbacks) {
         if (rateChangePrompt && rateChangePrompt.newLock) {
           state.rateLock = rateChangePrompt.newLock;
         }
-        liveAnnouncement = `Accepted new rate of ${Number(state.rateLock.rate).toFixed(2)}.`;
+        const fR = (v) => (window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(v) : String(v));
+        liveAnnouncement = `Accepted new rate of ${fR(state.rateLock.rate)}.`;
         rateChangePrompt = null;
         callbacks.onStateChange();
         render();

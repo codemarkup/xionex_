@@ -13,6 +13,16 @@
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/`/g, "&#96;");
+  }
+
   function isMotionOff() {
     return (
       reducedMotionQuery.matches ||
@@ -95,24 +105,24 @@
           class="wallet-card${isEmpty ? " wallet-card--empty" : ""}"
           role="listitem"
           tabindex="0"
-          data-wallet-card="${wallet.currency}"
-          aria-label="${wallet.currency} wallet ${wallet.walletNumber}, balance ${amountLabel}"
+          data-wallet-card="${escapeHtml(wallet.currency)}"
+          aria-label="${escapeHtml(wallet.currency)} wallet ${escapeHtml(wallet.walletNumber)}, balance ${escapeHtml(amountLabel)}"
           data-heuristic="H6"
         >
           <div class="wallet-card__top">
             <span class="wallet-card__id">
               ${flag}
-              <span class="wallet-card__code">${wallet.currency}</span>
+              <span class="wallet-card__code">${escapeHtml(wallet.currency)}</span>
             </span>
-            <span class="wallet-card__mask" data-heuristic="H2">${wallet.walletNumber}</span>
+            <span class="wallet-card__mask" data-heuristic="H2">${escapeHtml(wallet.walletNumber)}</span>
           </div>
 
           <div>
             <p class="wallet-card__balance-wrap">
-              <span class="wallet-card__currency">${wallet.currency}</span>
-              <span class="wallet-card__balance">${hideBalance ? "••••••" : formattedNumber}</span>
+              <span class="wallet-card__currency">${escapeHtml(wallet.currency)}</span>
+              <span class="wallet-card__balance">${hideBalance ? "••••••" : escapeHtml(formattedNumber)}</span>
             </p>
-            <p class="wallet-card__hint" data-heuristic="H2">${hint}</p>
+            <p class="wallet-card__hint" data-heuristic="H2">${escapeHtml(hint)}</p>
           </div>
 
           <div class="wallet-card__actions" data-heuristic="H7">
@@ -144,6 +154,108 @@
       `;
     };
 
+    const openManageWalletsModal = () => {
+      let backdrop = document.getElementById("manage-wallets-modal");
+      if (!backdrop) {
+        backdrop = document.createElement("div");
+        backdrop.id = "manage-wallets-modal";
+        backdrop.className = "modal-backdrop";
+        backdrop.setAttribute("role", "dialog");
+        backdrop.setAttribute("aria-modal", "true");
+        backdrop.setAttribute("aria-labelledby", "manage-wallets-title");
+        backdrop.hidden = true;
+        backdrop.innerHTML = `
+          <div class="modal" style="max-width:460px;">
+            <div class="modal__header">
+              <div>
+                <h2 id="manage-wallets-title" class="modal__title">Manage wallets</h2>
+                <p class="modal__subtitle">Choose which currency wallets to show on your home screen.</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--icon" data-modal-close aria-label="Close">
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+            <div class="modal__body" data-manage-wallets-list style="display:flex;flex-direction:column;gap:8px;"></div>
+            <div class="modal__footer">
+              <button type="button" class="btn btn--primary btn--sm" data-modal-close>Done</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(backdrop);
+      }
+
+      const renderList = () => {
+        const listEl = backdrop.querySelector("[data-manage-wallets-list]");
+        if (!listEl) return;
+        const wallets = Xionex.store.getWallets();
+        const prefs = Xionex.store.getPreferences();
+        const hideBalance = Boolean(prefs.hideBalance);
+        const pinned = new Set(Array.isArray(prefs.pinnedWallets) ? prefs.pinnedWallets : []);
+
+        listEl.innerHTML = wallets
+          .map((w) => {
+            const meta = Xionex.currencies ? Xionex.currencies.get(w.currency) : null;
+            const bal = Number(w.balance) || 0;
+            const isFunded = bal > 0;
+            const isAdded = isFunded || pinned.has(w.currency);
+            const balText = hideBalance
+              ? "••••••"
+              : `${w.currency} ${Xionex.currencies ? Xionex.currencies.format(bal, w.currency) : bal.toFixed(2)}`;
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface-2);">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  ${meta ? meta.flag : ""}
+                  <div style="min-width:0;">
+                    <div style="font-weight:600;font-size:0.9rem;color:var(--color-text);">${w.currency} <span class="text-muted" style="font-weight:400;">&middot; ${meta ? meta.name : w.currency}</span></div>
+                    <div class="text-muted num" style="font-size:0.78rem;">${balText}</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="btn ${isAdded ? "btn--ghost" : "btn--secondary"} btn--sm"
+                  data-toggle-pin-wallet="${w.currency}"
+                  ${isFunded ? 'disabled title="Funded wallets are always shown"' : ""}
+                >
+                  ${isFunded ? "Funded" : isAdded ? "Remove" : "+ Add"}
+                </button>
+              </div>
+            `;
+          })
+          .join("");
+
+        listEl.querySelectorAll("[data-toggle-pin-wallet]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (btn.disabled) return;
+            const code = btn.getAttribute("data-toggle-pin-wallet");
+            const curPrefs = Xionex.store.getPreferences();
+            const nextPinned = new Set(Array.isArray(curPrefs.pinnedWallets) ? curPrefs.pinnedWallets : []);
+            const adding = !nextPinned.has(code);
+            if (adding) nextPinned.add(code);
+            else nextPinned.delete(code);
+            Xionex.store.updatePreferences({ pinnedWallets: Array.from(nextPinned) });
+            renderList();
+            if (Xionex.ui && Xionex.ui.toast) {
+              Xionex.ui.toast.show({
+                title: adding ? `${code} wallet added` : `${code} wallet hidden`,
+                message: adding
+                  ? `${code} is now visible in Your wallets.`
+                  : `${code} removed from Your wallets.`,
+                variant: adding ? "accent" : "neutral",
+                duration: 2400,
+              });
+            }
+          });
+        });
+      };
+
+      renderList();
+      if (Xionex.ui && Xionex.ui.modal) {
+        Xionex.ui.modal.open("#manage-wallets-modal");
+      } else {
+        backdrop.hidden = false;
+      }
+    };
+
     const renderContent = () => {
       if (failed) {
         renderError();
@@ -156,11 +268,14 @@
       const prefs = Xionex.store.getPreferences();
       const hideBalance = Boolean(prefs.hideBalance);
       const showEmpty = Boolean(prefs.showEmptyWallets);
+      const pinnedSet = new Set(Array.isArray(prefs.pinnedWallets) ? prefs.pinnedWallets : []);
 
       const funded = wallets.filter((w) => Number(w.balance) > 0);
-      const empty = wallets.filter((w) => Number(w.balance) <= 0);
-      const visibleWallets = showEmpty ? [...funded, ...empty] : funded;
-      const defaultAddCurrency = empty[0] ? empty[0].currency : "USD";
+      const pinnedEmpty = wallets.filter((w) => Number(w.balance) <= 0 && pinnedSet.has(w.currency));
+      const hiddenEmpty = wallets.filter((w) => Number(w.balance) <= 0 && !pinnedSet.has(w.currency));
+      const visibleWallets = showEmpty
+        ? [...funded, ...pinnedEmpty, ...hiddenEmpty]
+        : [...funded, ...pinnedEmpty];
 
       slotEl.innerHTML = `
         <section class="widget-panel wallets-strip" aria-labelledby="wallets-strip-title">
@@ -175,7 +290,7 @@
               type="button"
               class="wallet-card--add"
               role="listitem"
-              data-wallet-add="${defaultAddCurrency}"
+              data-manage-wallets
               data-heuristic="H7"
             >
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -187,7 +302,7 @@
           </div>
 
           ${
-            empty.length > 0
+            hiddenEmpty.length > 0
               ? `
                 <button
                   type="button"
@@ -196,7 +311,7 @@
                   data-toggle-empty-wallets
                   data-heuristic="H8"
                 >
-                  ${showEmpty ? `Hide ${empty.length} empty ${empty.length === 1 ? "wallet" : "wallets"}` : `Show ${empty.length} empty ${empty.length === 1 ? "wallet" : "wallets"}`}
+                  ${showEmpty ? `Hide ${hiddenEmpty.length} empty ${hiddenEmpty.length === 1 ? "wallet" : "wallets"}` : `Show ${hiddenEmpty.length} empty ${hiddenEmpty.length === 1 ? "wallet" : "wallets"}`}
                 </button>
               `
               : ""
@@ -227,6 +342,12 @@
             cards[cards.length - 1].focus();
           }
         });
+      }
+
+      // Wallet management modal ("+ Add a wallet")
+      const manageBtn = slotEl.querySelector("[data-manage-wallets]");
+      if (manageBtn) {
+        manageBtn.addEventListener("click", openManageWalletsModal);
       }
 
       // Quick actions: Add money & Send

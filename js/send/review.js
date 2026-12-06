@@ -153,6 +153,32 @@ export function renderReviewStep(container, state, callbacks) {
 
       if (elapsed >= totalMs) {
         clearUndoBar();
+        // BACKEND HOOK
+        if (window.XionexBackend && window.XionexBackend.enabled && window.XionexBackend.money) {
+          state.idempotencyKey = state.idempotencyKey || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+          const forceFail = new URLSearchParams(window.location.search).get("debug") === "fail";
+          window.XionexBackend.money.sendTransfer({
+            from: state.walletCode,
+            amount: q.youSend,
+            recipientXid: recipient && recipient.xionexId ? recipient.xionexId : null,
+            recipientName: recipient ? recipient.name : "",
+            receiveCurrency,
+            rate: state.walletCode !== receiveCurrency ? (state.rateLock ? state.rateLock.rate : q.midRate) : null,
+            note: state.note || "",
+            key: state.idempotencyKey,
+            forceFail,
+          }).then((res) => {
+            if (!res || !res.ok || !res.transaction) {
+              if (res && res.code === "network_error") window.XionexBackend.money.getWallets();
+              otpError = (res && res.error) || "Could not complete transfer.";
+              render();
+              return;
+            }
+            state.completedRef = res.transaction.ref;
+            callbacks.onSuccess(res.transaction);
+          });
+          return;
+        }
         const res = store.sendTransfer({
           walletCode: state.walletCode,
           amount: q.youSend,
@@ -229,7 +255,7 @@ export function renderReviewStep(container, state, callbacks) {
             : state.walletCode !== receiveCurrency
             ? `
               <div class="rate-bridge" data-heuristic="H1">
-                <span class="num">1 ${escapeHtml(state.walletCode)} = ${Number(lock.rate).toFixed(2)} ${escapeHtml(receiveCurrency)}</span>
+                <span class="num">1 ${escapeHtml(state.walletCode)} = ${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(lock.rate) : lock.rate} ${escapeHtml(receiveCurrency)}</span>
                 <span class="num" data-review-lock-secs>Rate locked for ${formatTimer(rateSecs)}</span>
               </div>
             `

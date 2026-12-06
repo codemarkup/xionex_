@@ -319,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="send-summary__row">
           <span class="send-summary__label">Exchange rate</span>
           <span class="send-summary__val num">
-            1 ${escapeHtml(state.walletCode)} = ${Number(q.midRate).toFixed(2)} ${escapeHtml(recvCurr)}${secs !== null ? ` · ${secs}s` : ""}
+            1 ${escapeHtml(state.walletCode)} = ${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(q.midRate) : Number(q.midRate)} ${escapeHtml(recvCurr)}${secs !== null ? ` · ${secs}s` : ""}
           </span>
         </div>
         <div class="send-summary__row">

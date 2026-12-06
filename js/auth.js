@@ -121,6 +121,44 @@
   }
 
   async function registerUser(profile) {
+    // BACKEND HOOK: real Supabase Auth signUp (no local password hashing or local account creation)
+    if (global.XionexBackend && global.XionexBackend.enabled) {
+      const ready = await global.XionexBackend.ready;
+      if (!ready || !global.XionexBackend.auth) {
+        const netErr = new Error("You appear to be offline. Check your connection and try again.");
+        netErr.code = "NETWORK_ERROR";
+        throw netErr;
+      }
+      const res = await global.XionexBackend.auth.signUp({
+        email: profile.email,
+        password: profile.password,
+        data: {
+          full_name: String(profile.name || "").trim(),
+          phone: profile.phone || "",
+          cnic: profile.cnic || "",
+          dob: profile.dob || "",
+          gender: profile.gender || "",
+          country: profile.country || "Pakistan",
+        },
+      });
+      if (!res.ok) {
+        const err = new Error(res.message || "Unable to create account.");
+        err.code = res.code || "SIGNUP_FAILED";
+        throw err;
+      }
+      if (res.profile && Xionex.store && Xionex.store.hydrateFromBackendProfile) {
+        Xionex.store.hydrateFromBackendProfile(res.profile);
+      }
+      const p = res.profile || {};
+      return {
+        email: p.email || String(profile.email || "").trim().toLowerCase(),
+        name: p.full_name || String(profile.name || "").trim(),
+        xionexId: p.xionex_id || "",
+        phone: p.phone || profile.phone || "",
+        country: p.country || profile.country || "Pakistan",
+      };
+    }
+
     await ensureDemoUser();
     const normalized = String(profile.email || "").trim().toLowerCase();
     const users = readUsers();
@@ -267,6 +305,58 @@
      3. Simulated Async Sign-In (800ms Latency + SHA-256 Verification)
      ------------------------------------------------------------------------ */
   async function signIn(email, password, rememberMe) {
+    // BACKEND HOOK: real Supabase Auth signIn (keeps client-side 5-attempt 30s lockout, never falls back)
+    if (global.XionexBackend && global.XionexBackend.enabled) {
+      const remaining = getRemainingLockoutSeconds();
+      if (remaining > 0) {
+        return {
+          ok: false,
+          code: "LOCKED",
+          remainingSeconds: remaining,
+          message: `Too many failed sign-in attempts. Wait ${remaining}s before trying again.`,
+        };
+      }
+      const ready = await global.XionexBackend.ready;
+      if (!ready || !global.XionexBackend.auth) {
+        return {
+          ok: false,
+          code: "NETWORK_ERROR",
+          message: "You appear to be offline. Check your connection and try again.",
+        };
+      }
+      const normalized = String(email || "").trim().toLowerCase();
+      const res = await global.XionexBackend.auth.signIn(normalized, password);
+      if (!res.ok) {
+        if (res.code === "NETWORK_ERROR" || res.code === "RATE_LIMIT") {
+          return { ok: false, code: res.code, message: res.message };
+        }
+        const attempt = recordFailedAttempt();
+        if (attempt.locked) {
+          return {
+            ok: false,
+            code: "LOCKED",
+            remainingSeconds: attempt.remainingSeconds,
+            message: `Too many failed sign-in attempts. Sign-in is locked for ${attempt.remainingSeconds} seconds.`,
+          };
+        }
+        return { ok: false, code: "INVALID_CREDENTIALS", message: WRONG_CREDENTIALS_MSG };
+      }
+
+      clearLockoutState();
+      saveRememberedEmail(normalized, rememberMe);
+      const bp = res.profile || {
+        id: res.user && res.user.id,
+        email: normalized,
+        full_name: (res.user && res.user.user_metadata && res.user.user_metadata.full_name) || normalized.split("@")[0],
+      };
+      if (Xionex.store && Xionex.store.hydrateFromBackendProfile) {
+        Xionex.store.hydrateFromBackendProfile(bp);
+      } else {
+        saveSession({ email: normalized, name: bp.full_name || normalized.split("@")[0] });
+      }
+      return { ok: true, user: { email: normalized, name: bp.full_name || normalized.split("@")[0] } };
+    }
+
     await ensureDemoUser();
 
     const remaining = getRemainingLockoutSeconds();
@@ -345,7 +435,7 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
 
     // Seed 24 historical points anchored to the current USD->PKR mid-market rate
-    const initialRate = Xionex.rates.getRate("USD", "PKR") || 278.45;
+    const initialRate = Xionex.rates.getRate("USD", "PKR") || 0;
     const offsets = [
       -0.42, -0.36, -0.45, -0.28, -0.31, -0.19, -0.24, -0.15,
       -0.21, -0.11, -0.06, -0.14, -0.08, -0.02, -0.09, 0.04,
@@ -389,7 +479,7 @@
       }
 
       if (statusTextEl) {
-        statusTextEl.textContent = offline ? "Offline" : "Live";
+        statusTextEl.textContent = offline ? "Offline" : "Reference";
       }
 
       renderDelta();
@@ -402,14 +492,9 @@
 
     const renderUpdated = () => {
       if (!updatedEl) return;
-      const diffSec = Math.max(
-        0,
-        Math.floor((Date.now() - Xionex.rates.getLastUpdated()) / 1000)
-      );
-      updatedEl.textContent =
-        diffSec < 60
-          ? `Updated ${diffSec}s ago`
-          : `Updated ${Math.floor(diffSec / 60)}m ago`;
+      updatedEl.textContent = Xionex.rates.getStatusLabel
+        ? Xionex.rates.getStatusLabel()
+        : "Updated hourly";
     };
 
     renderRate(false);
@@ -418,7 +503,6 @@
       renderRate(eventType === "update");
       renderUpdated();
     });
-    window.setInterval(renderUpdated, 1000);
   }
 
   /* ------------------------------------------------------------------------
@@ -626,7 +710,9 @@
     // Ghost "Use demo account" button — fills credentials and announces with a toast
     if (fillDemoBtn) {
       fillDemoBtn.addEventListener("click", async () => {
-        await ensureDemoUser().catch(() => {});
+        // BACKEND HOOK: in Supabase mode sign in real demo user without seeding local accounts
+        const supaOn = Boolean(global.XionexBackend && global.XionexBackend.enabled);
+        if (!supaOn) await ensureDemoUser().catch(() => {});
         emailInput.value = "demo@xionex.com";
         passwordInput.value = "DemoPass123!";
         emailDirty = true;
@@ -634,6 +720,11 @@
         setEmailError("");
         setPasswordError("");
         hideErrorSummary();
+
+        if (supaOn && form && typeof form.requestSubmit === "function") {
+          form.requestSubmit();
+          return;
+        }
 
         if (submitBtn && !submitBtn.disabled) {
           submitBtn.focus();
@@ -1365,7 +1456,11 @@
       syncStepperAndNav();
 
       await delay(320);
-      const exists = await isEmailRegistered(val);
+      // BACKEND HOOK: skip client-side email enumeration in Supabase mode; signUp handles duplicates
+      const exists =
+        global.XionexBackend && global.XionexBackend.enabled
+          ? false
+          : await isEmailRegistered(val);
       if (seq !== emailCheckSeq) return;
 
       state.emailChecking = false;

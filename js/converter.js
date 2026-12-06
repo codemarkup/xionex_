@@ -95,8 +95,9 @@
       pairs
         .map((item) => {
           const rateFormatted = Xionex.rates.formatRate(item.rate, item.to);
-          const dir = item.delta.direction;
-          const pctAbs = Math.abs(item.delta.percent).toFixed(2);
+          const hasDelta = item.delta && item.delta.percent !== null && Number.isFinite(item.delta.percent);
+          const dir = hasDelta ? item.delta.direction : "none";
+          const pctAbs = hasDelta ? Math.abs(item.delta.percent).toFixed(2) : "";
           const sign = dir === "up" ? "+" : dir === "down" ? "-" : "";
           const cls =
             dir === "up"
@@ -113,16 +114,15 @@
             <div class="ticker__item">
               <span class="ticker__pair">${item.pair}</span>
               <span class="ticker__rate">${rateFormatted}</span>
-              <span class="${cls}" aria-label="${srDir} ${pctAbs}%">
-                ${icon}
-                <span>${sign}${pctAbs}%</span>
-              </span>
+              ${
+                hasDelta
+                  ? `<span class="${cls}" aria-label="${srDir} ${pctAbs}%">${icon}<span>${sign}${pctAbs}%</span></span>`
+                  : ""
+              }
             </div>
           `;
         })
         .join("");
-
-    let wasOffline = false;
 
     const renderPairs = () => {
       const snapshot = Xionex.rates.getSnapshot();
@@ -134,20 +134,17 @@
       if (dotEl) {
         const tip = snapshot.offline
           ? "Rates offline — showing last known rate"
-          : "Rates update live";
+          : "Updated hourly";
         dotEl.setAttribute("data-tooltip", tip);
         dotEl.setAttribute("aria-label", tip);
       }
       if (statusLabelEl) {
-        if (snapshot.offline) {
-          statusLabelEl.textContent = "Offline";
-        } else if (wasOffline && Xionex.animations && Xionex.animations.scrambleLiveBadge) {
-          Xionex.animations.scrambleLiveBadge(statusLabelEl, "Live");
-        } else {
-          statusLabelEl.textContent = "Live";
-        }
+        statusLabelEl.textContent = Xionex.rates.getStatusLabel
+          ? Xionex.rates.getStatusLabel()
+          : snapshot.offline
+          ? "Offline"
+          : "Reference rates";
       }
-      wasOffline = snapshot.offline;
     };
 
     renderPairs();
@@ -315,8 +312,12 @@
 
     function updateCTAState() {
       const check = validateAmount();
+      const hasRates = Xionex.rates.hasRates ? Xionex.rates.hasRates() : Boolean(Xionex.rates.getRate(state.from, state.to));
       if (ctaBtn) {
-        ctaBtn.disabled = !check.valid || isFetching;
+        ctaBtn.disabled = !check.valid || isFetching || !hasRates;
+      }
+      if (ratesErrorBanner && !hasRates && !isFetching) {
+        ratesErrorBanner.hidden = false;
       }
     }
 
@@ -344,9 +345,13 @@
       }
 
       // Rate line with tabular figures
-      if (rateText && calc.rate) {
-        const formattedRate = Xionex.rates.formatRate(calc.rate, state.to);
-        rateText.textContent = `1 ${state.from} = ${formattedRate} ${state.to}`;
+      if (rateText) {
+        if (calc.rate) {
+          const formattedRate = Xionex.rates.formatRate(calc.rate, state.to);
+          rateText.textContent = `1 ${state.from} = ${formattedRate} ${state.to}`;
+        } else {
+          rateText.textContent = "Rate unavailable";
+        }
       }
 
       // Fee line

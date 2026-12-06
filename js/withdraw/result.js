@@ -215,16 +215,25 @@ export function renderResultStep(container, state, callbacks) {
             const onConfirm = () => {
               confirmBtn.removeEventListener("click", onConfirm);
               ui.modal.close("#cancel-withdraw-modal");
-              const res = store.cancelWithdrawal(tx.ref);
-              if (res && res.ok && ui.toast) {
-                ui.toast.show({
-                  title: "Withdrawal cancelled",
-                  message: "The full amount and fee are back in your wallet.",
-                  variant: "neutral",
-                  duration: 3600,
-                });
+              const showCancelResult = (res) => {
+                if (ui && ui.toast) {
+                  ui.toast.show({
+                    title: res && res.ok ? "Withdrawal cancelled" : "Cannot cancel",
+                    message: res && res.ok
+                      ? "The full amount and fee are back in your wallet."
+                      : (res && res.error) || "The 30-second cancel window has passed.",
+                    variant: res && res.ok ? "neutral" : "warning",
+                    duration: 3600,
+                  });
+                }
+                render(false);
+              };
+              // BACKEND HOOK
+              if (window.XionexBackend && window.XionexBackend.enabled && window.XionexBackend.money) {
+                window.XionexBackend.money.cancelPending(tx.ref).then(showCancelResult);
+                return;
               }
-              render(false);
+              showCancelResult(store.cancelWithdrawal(tx.ref));
             };
             confirmBtn.addEventListener("click", onConfirm, { once: true });
           }

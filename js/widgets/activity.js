@@ -19,7 +19,8 @@
   Xionex.widgets = Xionex.widgets || {};
 
   const TYPE_OPTIONS = ["All", "Deposit", "Received", "Send", "Exchange", "Withdrawal", "Fee"];
-  const STATUS_OPTIONS = ["Completed", "Pending", "Failed"];
+  // BACKEND HOOK
+  const STATUS_OPTIONS = ["Completed", "Pending", "Failed", "Cancelled"];
   const PAGE_SIZE = 4;
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -38,12 +39,13 @@
   }
 
   function escapeHtml(str) {
-    return String(str || "")
+    return String(str == null ? "" : str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+      .replace(/'/g, "&#39;")
+      .replace(/`/g, "&#96;");
   }
 
   function getDateGroupLabel(iso) {
@@ -95,6 +97,15 @@
         </span>
       `;
     }
+    // BACKEND HOOK
+    if (clean === "Cancelled") {
+      return `
+        <span class="chip chip--sm">
+          <svg class="icon" style="width:12px;height:12px;" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          <span>Cancelled</span>
+        </span>
+      `;
+    }
     return `
       <span class="chip chip--sm chip--failed">
         <svg class="icon" style="width:12px;height:12px;" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
@@ -108,9 +119,17 @@
       return "Settled and reflected in your wallet balance at the locked mid-market rate.";
     }
     if (tx.status === "Pending") {
-      return tx.type === "Withdrawal"
+      // BACKEND HOOK
+    if (tx.status === "Cancelled") {
+      return "Cancelled within the 30-second window. The full amount and fee were refunded to your wallet.";
+    }
+    return tx.type === "Withdrawal"
         ? "On its way to your payout account. You can cancel within 30 seconds of submitting."
         : "Clearing on the payout rail. Most transfers finish within minutes.";
+    }
+    // BACKEND HOOK
+    if (tx.status === "Cancelled") {
+      return "Cancelled within the 30-second window. The full amount and fee were refunded to your wallet.";
     }
     return tx.type === "Withdrawal"
       ? "This withdrawal could not be completed and your money is back in your wallet."
@@ -322,7 +341,7 @@
                 ? `
                   <div class="detail-ledger__row">
                     <span class="text-muted">Rate</span>
-                    <span class="num" style="color:var(--color-text);">1 ${escapeHtml(tx.currency)} = ${Number(tx.rate).toFixed(2)} ${escapeHtml(tx.targetCurrency)}</span>
+                    <span class="num" style="color:var(--color-text);">1 ${escapeHtml(tx.currency)} = ${Xionex.rates ? Xionex.rates.formatRate(tx.rate) : Number(tx.rate)} ${escapeHtml(tx.targetCurrency)}</span>
                   </div>
                 `
                 : ""
@@ -886,5 +905,14 @@
     });
   }
 
-  Xionex.widgets.activity = { mount };
+  // BACKEND HOOK: open transaction drawer by reference (from notification click or ?tx=)
+  function openByRef(ref) {
+    if (!ref || !Xionex.store) return false;
+    const tx = Xionex.store.getTransactions().find((t) => t.ref === ref);
+    if (!tx) return false;
+    openTxDrawer(tx);
+    return true;
+  }
+
+  Xionex.widgets.activity = { mount, openByRef };
 })(window);

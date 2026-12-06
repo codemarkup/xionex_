@@ -264,7 +264,8 @@ export function renderConverterCard(container, state, callbacks) {
       if (pendingRateChange) {
         const txt = rateBanner.querySelector("[data-ex-rate-change-text]");
         if (txt) {
-          txt.textContent = `The rate changed from ${pendingRateChange.fromRate.toFixed(2)} to ${pendingRateChange.toRate.toFixed(2)}.`;
+          const fRate = (v) => (rates && rates.formatRate ? rates.formatRate(v) : String(v));
+          txt.textContent = `The rate changed from ${fRate(pendingRateChange.fromRate)} to ${fRate(pendingRateChange.toRate)}.`;
         }
       }
     }
@@ -311,20 +312,22 @@ export function renderConverterCard(container, state, callbacks) {
       state.rateLock = nextLock;
       const newRate = Number(nextLock.rate);
 
-      if (rateEl) rateEl.textContent = `1 ${state.fromCode} = ${newRate.toFixed(2)} ${state.toCode}`;
+      const fRate = (v) => (rates && rates.formatRate ? rates.formatRate(v) : String(v));
+      const changed = Math.abs(newRate - oldRate) > 1e-6;
+      if (rateEl) rateEl.textContent = `1 ${state.fromCode} = ${fRate(newRate)} ${state.toCode}`;
       const announceEl = container.querySelector("[data-ex-rate-announce]");
-      if (announceEl) announceEl.textContent = `Rate updated to ${newRate.toFixed(2)}`;
+      if (changed && announceEl) announceEl.textContent = `Rate updated to ${fRate(newRate)}`;
 
-      if (ui && ui.toast) {
+      if (changed && ui && ui.toast) {
         ui.toast.show({
-          title: `Rate updated to ${newRate.toFixed(2)}`,
-          message: `1 ${state.fromCode} = ${newRate.toFixed(2)} ${state.toCode} locked for 30 seconds.`,
+          title: `Rate updated to ${fRate(newRate)}`,
+          message: `1 ${state.fromCode} = ${fRate(newRate)} ${state.toCode} locked for 30 seconds.`,
           variant: "neutral",
           duration: 3000,
         });
       }
 
-      if (Math.abs(newRate - oldRate) > 0.0001 && (parseRaw(state.payInput) > 0 || parseRaw(state.getInput) > 0)) {
+      if (changed && (parseRaw(state.payInput) > 0 || parseRaw(state.getInput) > 0)) {
         pendingRateChange = { fromRate: oldRate, toRate: newRate };
       }
       syncDynamic();
@@ -561,13 +564,13 @@ export function renderConverterCard(container, state, callbacks) {
 
           <span class="rate-bridge__left">
             <span class="num" style="color:var(--color-text); font-weight:500;" data-ex-rate-text>
-              1 ${escapeHtml(state.fromCode)} = ${Number(lock ? lock.rate : 1).toFixed(2)} ${escapeHtml(state.toCode)}
+              1 ${escapeHtml(state.fromCode)} = ${rates && rates.formatRate ? rates.formatRate(lock ? lock.rate : 1) : Number(lock ? lock.rate : 1)} ${escapeHtml(state.toCode)}
             </span>
             <button
               type="button"
               class="help-tip-btn"
               aria-label="What is the mid-market rate?"
-              data-tooltip="What is the mid-market rate? The real global exchange rate with zero hidden markup."
+              data-tooltip="Interbank mid-market reference rate. It can differ from the rate shown by a local money changer."
               data-heuristic="H10"
             >?</button>
           </span>

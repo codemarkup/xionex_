@@ -204,7 +204,7 @@ export function renderExchangeResult(container, state, callbacks) {
           </div>
           <div class="send-summary__row">
             <span class="send-summary__label">Exchange rate</span>
-            <span class="send-summary__val num">1 ${escapeHtml(tx.currency)} = ${Number(tx.rate || 1).toFixed(2)} ${escapeHtml(toCurr)}</span>
+            <span class="send-summary__val num">1 ${escapeHtml(tx.currency)} = ${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(tx.rate || 1) : Number(tx.rate || 1)} ${escapeHtml(toCurr)}</span>
           </div>
           <div class="send-summary__row">
             <span class="send-summary__label">You got</span>

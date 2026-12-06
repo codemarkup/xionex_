@@ -117,8 +117,8 @@ export async function startCamera(videoEl, onDetect, onStopped) {
       if (typeof onStopped === "function") onStopped("escape");
     }
   };
-  hideHandler = () => {
-    if (document.visibilityState === "hidden" || event?.type === "pagehide") {
+  hideHandler = (e) => {
+    if (document.visibilityState === "hidden" || (e && e.type === "pagehide")) {
       stop();
       if (typeof onStopped === "function") onStopped("pagehide");
     }
@@ -127,30 +127,54 @@ export async function startCamera(videoEl, onDetect, onStopped) {
   window.addEventListener("pagehide", hideHandler);
   document.addEventListener("visibilitychange", hideHandler);
 
-  const hasNative = typeof window.BarcodeDetector === "function";
-  const detector = hasNative ? new window.BarcodeDetector({ formats: ["qr_code"] }) : null;
-  const jsQR = hasNative ? null : await loadJsQrFallback();
+  let detector = null;
+  if (typeof window.BarcodeDetector === "function") {
+    try {
+      const fmts =
+        typeof window.BarcodeDetector.getSupportedFormats === "function"
+          ? await window.BarcodeDetector.getSupportedFormats()
+          : ["qr_code"];
+      if (!Array.isArray(fmts) || fmts.includes("qr_code")) {
+        detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+      }
+    } catch {
+      detector = null;
+    }
+  }
+  let jsQR = detector ? null : await loadJsQrFallback();
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  let lastScanMs = 0;
 
   const tick = async () => {
     if (!scanning || !videoEl) return;
+    const now = Date.now();
     try {
-      if (videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+      if (videoEl.readyState >= 2 && videoEl.videoWidth > 0 && now - lastScanMs >= 140) {
+        lastScanMs = now;
         if (detector) {
-          const codes = await detector.detect(videoEl);
-          if (codes && codes.length && codes[0].rawValue) {
-            const val = codes[0].rawValue;
-            stop();
-            if (typeof onDetect === "function") onDetect(val);
-            return;
+          try {
+            const codes = await detector.detect(videoEl);
+            if (codes && codes.length && codes[0].rawValue) {
+              const val = codes[0].rawValue;
+              stop();
+              if (typeof onDetect === "function") onDetect(val);
+              return;
+            }
+          } catch {
+            detector = null;
+            if (!jsQR) jsQR = await loadJsQrFallback();
           }
-        } else if (jsQR && ctx) {
-          canvas.width = videoEl.videoWidth;
-          canvas.height = videoEl.videoHeight;
+        }
+        if (!detector && jsQR && ctx) {
+          const vw = videoEl.videoWidth;
+          const vh = videoEl.videoHeight;
+          const scale = vw > 640 ? 640 / vw : 1;
+          canvas.width = Math.max(1, Math.round(vw * scale));
+          canvas.height = Math.max(1, Math.round(vh * scale));
           ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
           const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const found = jsQR(img.data, img.width, img.height);
+          const found = jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" });
           if (found && found.data) {
             stop();
             if (typeof onDetect === "function") onDetect(found.data);
