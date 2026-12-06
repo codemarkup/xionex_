@@ -9,7 +9,6 @@
    ========================================================================== */
 
 const RANGES = [
-  { key: "24h", label: "24-hour", srSpan: "24 hours" },
   { key: "7d", label: "7-day", srSpan: "7 days" },
   { key: "30d", label: "30-day", srSpan: "30 days" },
   { key: "90d", label: "90-day", srSpan: "90 days" },
@@ -26,10 +25,51 @@ function isMotionOff() {
 
 export function renderChartCard(container, state, callbacks = {}) {
   const store = window.Xionex && window.Xionex.store;
-  let range = state.chartRange || "30d";
+  const ratesApi = window.Xionex && window.Xionex.rates;
+  let range = state.chartRange === "30d" || state.chartRange === "90d" ? state.chartRange : "7d";
+  state.chartRange = range;
   let loading = false;
   let failed = false;
   let activeIdx = null;
+  let loadedHist = null;
+  let loadSeq = 0;
+
+  const fetchRangeHistory = (animateDraw) => {
+    const seq = ++loadSeq;
+    const from = state.fromCode;
+    const to = state.toCode;
+    if (!ratesApi || typeof ratesApi.getHistory !== "function") {
+      loading = false;
+      failed = true;
+      render(false);
+      return;
+    }
+    loading = true;
+    failed = false;
+    render(false);
+    ratesApi
+      .getHistory(from, to, range)
+      .then((hist) => {
+        if (seq !== loadSeq) return;
+        loading = false;
+        if (!hist || !hist.points || hist.points.length === 0) {
+          failed = true;
+          loadedHist = null;
+          render(false);
+          return;
+        }
+        loadedHist = hist;
+        failed = false;
+        render(animateDraw);
+      })
+      .catch(() => {
+        if (seq !== loadSeq) return;
+        loading = false;
+        failed = true;
+        loadedHist = null;
+        render(false);
+      });
+  };
 
   const renderError = () => {
     container.innerHTML = `
@@ -54,13 +94,7 @@ export function renderChartCard(container, state, callbacks = {}) {
     const btn = container.querySelector("[data-ex-chart-retry]");
     if (btn) {
       btn.addEventListener("click", () => {
-        failed = false;
-        loading = true;
-        render(false);
-        window.setTimeout(() => {
-          loading = false;
-          render(true);
-        }, isMotionOff() ? 0 : 220);
+        fetchRangeHistory(true);
       });
     }
   };
@@ -74,17 +108,21 @@ export function renderChartCard(container, state, callbacks = {}) {
 
     const from = state.fromCode;
     const to = state.toCode;
-    const lockedRate =
-      state.rateLock && state.rateLock.from === from && state.rateLock.to === to
-        ? state.rateLock.rate
+    const hist =
+      loadedHist && loadedHist.from === from && loadedHist.to === to && loadedHist.range === range
+        ? loadedHist
         : null;
-    const hist = store.getPairHistory(from, to, range, lockedRate);
-    if (!hist || !hist.points || hist.points.length === 0) {
-      renderError();
+    if (!loading && (!hist || !hist.points || hist.points.length === 0)) {
+      fetchRangeHistory(animateDraw);
       return;
     }
 
-    const { points, high, low, average, changePercent } = hist;
+    const fallbackCur = ratesApi ? ratesApi.getRate(from, to) || 0 : 0;
+    const points = hist ? hist.points : [{ label: "Today", value: fallbackCur }];
+    const high = hist ? hist.high : fallbackCur;
+    const low = hist ? hist.low : fallbackCur;
+    const average = hist ? hist.average : fallbackCur;
+    const changePercent = hist ? hist.changePercent : 0;
     const current = points[points.length - 1].value;
     const isRealDrop = changePercent < -0.1;
     const isNeutral = Math.abs(changePercent) < 0.1;
@@ -104,15 +142,15 @@ export function renderChartCard(container, state, callbacks = {}) {
         : `Now ${Math.abs(diffAvgPct).toFixed(1)}% ${diffAvgPct > 0 ? "above" : "below"} the ${rangeMeta.label} average (dashed line)`;
 
     const fmtVal = (v) =>
-      window.Xionex && window.Xionex.currencies
-        ? window.Xionex.currencies.format(v, to)
-        : Number(v || 0).toFixed(2);
+      ratesApi && typeof ratesApi.formatRate === "function"
+        ? ratesApi.formatRate(v)
+        : Number(v || 0).toPrecision(4);
     const startLabel = points[0] ? points[0].label : "";
     const midLabel = points[Math.floor((points.length - 1) / 2)] ? points[Math.floor((points.length - 1) / 2)].label : "";
     const endLabel = points[points.length - 1] ? points[points.length - 1].label : "";
 
     const directionWord = changePercent > 0 ? "rose" : changePercent < 0 ? "fell" : "stayed flat at";
-    const srSummaryText = `${from} to ${to} ${directionWord} ${Math.abs(changePercent).toFixed(1)}% over ${rangeMeta.srSpan}, high ${high.toFixed(2)}, low ${low.toFixed(2)}.`;
+    const srSummaryText = `${from} to ${to} ${directionWord} ${Math.abs(changePercent).toFixed(1)}% over ${rangeMeta.srSpan}, high ${fmtVal(high)}, low ${fmtVal(low)}.`;
 
     container.innerHTML = `
       <section class="ex-card" aria-labelledby="ex-chart-title" data-heuristic="H4">
@@ -186,10 +224,11 @@ export function renderChartCard(container, state, callbacks = {}) {
               type="button"
               class="help-tip-btn"
               aria-label="What does the average line mean?"
-              data-tooltip="Compares today's mid-market rate against the dashed average line across the selected time period."
+              data-tooltip="Compares today's reference rate against the dashed average line across the selected time period."
               data-heuristic="H10"
             >?</button>
           </span>
+          <span class="text-muted" style="font-size:0.75rem;">Daily reference history</span>
         </div>
 
         <div class="ex-chart-stats" data-heuristic="H6">
@@ -217,16 +256,7 @@ export function renderChartCard(container, state, callbacks = {}) {
         range = nextRange;
         state.chartRange = range;
         activeIdx = null;
-        if (isMotionOff()) {
-          render(false);
-        } else {
-          loading = true;
-          render(false);
-          window.setTimeout(() => {
-            loading = false;
-            render(true);
-          }, 200);
-        }
+        fetchRangeHistory(!isMotionOff());
       });
     });
 

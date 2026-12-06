@@ -138,7 +138,7 @@ export function renderAlertsCard(container, state) {
           <div class="field">
             <label for="alert-target-rate" class="field__label">
               <span>Target rate (${escapeHtml(formTo)})</span>
-              <span class="text-muted num" style="font-size:0.75rem;">Current: ${curRate.toFixed(2)}</span>
+              <span class="text-muted num" style="font-size:0.75rem;">Current: ${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(curRate) : curRate}</span>
             </label>
             <input
               id="alert-target-rate"
@@ -156,7 +156,7 @@ export function renderAlertsCard(container, state) {
               ${escapeHtml(formError)}
             </p>
             <span class="text-muted num" style="font-size:0.75rem;">
-              Enter a rate within 20% of current (${minValid.toFixed(2)} – ${maxValid.toFixed(2)} ${escapeHtml(formTo)}).
+              Enter a rate within 20% of current (${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(minValid) : minValid} – ${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(maxValid) : maxValid} ${escapeHtml(formTo)}).
             </span>
           </div>
 

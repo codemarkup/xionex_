@@ -314,6 +314,61 @@ export function renderRecipientStep(container, state, callbacks) {
     renderLookupRegion();
 
     // Brief realistic lookup state (180ms) so "Looking up…" is clearly visible (H1)
+    // BACKEND HOOK: always wait for backend boot in Supabase mode (never fall back to localStorage)
+    if (window.XionexBackend && window.XionexBackend.enabled) {
+      Promise.resolve(window.XionexBackend.ready).then(() => {
+        if (!window.XionexBackend.money) {
+          lookupBusy = false;
+          lookupHadError = true;
+          lookupError = "Couldn't reach Xionex servers. Please refresh and try again.";
+          renderLookupRegion();
+          return;
+        }
+        window.XionexBackend.money.lookupRecipient(q).then((res) => {
+          lookupBusy = false;
+          if (!res.ok && res.code === "RATE_LIMITED") {
+            lookupHadError = true;
+            startRateLimitCountdown(res.retryAfterSeconds || 60);
+            renderLookupRegion();
+            return;
+          }
+          if (!res.ok && res.code === "SELF") {
+            lookupHadError = true;
+            lookupErrorKind = "self";
+            lookupError = "That's your own account. Use Exchange to move money between your wallets.";
+            renderLookupRegion();
+            return;
+          }
+          if (!res.ok && res.code !== "NOT_FOUND" && res.error) {
+            lookupHadError = true;
+            lookupErrorKind = isId ? "unknown_id" : "unknown_email";
+            lookupError = res.error;
+            renderLookupRegion();
+            return;
+          }
+          if (!res.ok || !res.user) {
+            lookupHadError = true;
+            lookupErrorKind = isId ? "unknown_id" : "unknown_email";
+            lookupError = isId
+              ? "No Xionex account has this ID. Check it with the person and try again."
+              : "No Xionex account found for this email. Check the spelling or ask for their Xionex ID.";
+            renderLookupRegion();
+            return;
+          }
+          lookupHadError = false;
+          lookupResult = {
+            displayName: res.user.displayName,
+            country: res.user.country || "Pakistan",
+            xid: res.user.xionexId,
+            maskedEmail: "",
+          };
+          state.xidLookupResult = lookupResult;
+          renderLookupRegion();
+        });
+      });
+      return;
+    }
+
     window.setTimeout(() => {
       if (!store || typeof store.lookupRecipient !== "function") {
         lookupBusy = false;
@@ -393,10 +448,14 @@ export function renderRecipientStep(container, state, callbacks) {
       if (fromQr) state.qrRequestedAmount = true;
     }
     if (parsed.cur) {
+      state.qrRequestedCurrency = parsed.cur;
       state.receiveCurrency = parsed.cur;
       if (store && store.getWallet(parsed.cur)) {
         state.walletCode = parsed.cur;
       }
+    } else {
+      state.qrRequestedCurrency = null;
+      state.receiveCurrency = null;
     }
     if (parsed.note) {
       state.note = parsed.note;
@@ -416,7 +475,7 @@ export function renderRecipientStep(container, state, callbacks) {
   const confirmXidRecipient = () => {
     if (!lookupResult || !store) return;
     const countryCode = getCountryCode(lookupResult.country);
-    const recvCurr = state.receiveCurrency || state.walletCode || "PKR";
+    const recvCurr = state.qrRequestedCurrency || state.walletCode || "";
 
     saveRecentXid({ xid: lookupResult.xid, displayName: lookupResult.displayName });
 
@@ -457,7 +516,7 @@ export function renderRecipientStep(container, state, callbacks) {
     }
 
     state.recipientSnapshot = snapshot;
-    state.receiveCurrency = recvCurr;
+    state.receiveCurrency = state.qrRequestedCurrency || null;
     state.saveLookupRecipient = saveLookupRecipient;
     callbacks.onStateChange();
     callbacks.onContinue();
@@ -584,6 +643,10 @@ export function renderRecipientStep(container, state, callbacks) {
     const ok = applyPayUriPayload(rawPayload, { fromQr: true });
     if (ok) {
       camState = "stopped";
+      const reg = container.querySelector("[data-xid-lookup-region]");
+      if (reg && typeof reg.scrollIntoView === "function") {
+        reg.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     }
     renderScannerStatus();
   };
@@ -1112,7 +1175,8 @@ export function renderRecipientStep(container, state, callbacks) {
         if (!rec) return;
         state.recipientId = rec.id;
         state.recipientSnapshot = rec;
-        state.receiveCurrency = rec.currency;
+        state.qrRequestedCurrency = null;
+        state.receiveCurrency = rec.type === "wallet" || rec.xionexId ? null : rec.currency;
         callbacks.onStateChange();
         render();
       };

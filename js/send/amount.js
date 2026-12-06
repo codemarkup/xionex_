@@ -172,12 +172,27 @@ export function renderAmountStep(container, state, callbacks) {
   const ui = window.Xionex && window.Xionex.ui;
 
   const recipient = state.recipientSnapshot || (store && store.getRecipient(state.recipientId));
-  const receiveCurrency = state.receiveCurrency || (recipient && recipient.currency) || "PKR";
+  const isXionexWalletRecipient = Boolean(
+    recipient && (recipient.type === "wallet" || recipient.xionexId)
+  );
 
   // Default wallet = last used funded wallet, else largest funded balance
   if (!state.walletCode || (store && Number((store.getWallet(state.walletCode) || {}).balance || 0) <= 0)) {
     state.walletCode = pickDefaultWallet(store);
   }
+
+  let receiveCurrency =
+    isXionexWalletRecipient && !state.qrRequestedCurrency
+      ? state.walletCode
+      : state.receiveCurrency || (recipient && recipient.currency) || "PKR";
+  state.receiveCurrency = receiveCurrency;
+
+  const syncReceiveCurrency = () => {
+    if (isXionexWalletRecipient && !state.qrRequestedCurrency) {
+      receiveCurrency = state.walletCode;
+      state.receiveCurrency = receiveCurrency;
+    }
+  };
 
   let walletMenuOpen = false;
   let moreOptionsOpen = Boolean(state.moreOptionsOpen);
@@ -333,7 +348,8 @@ export function renderAmountStep(container, state, callbacks) {
       if (pendingRateChange) {
         const textEl = rateBanner.querySelector("[data-rate-change-text]");
         if (textEl) {
-          textEl.textContent = `The rate changed from ${pendingRateChange.fromRate.toFixed(2)} to ${pendingRateChange.toRate.toFixed(2)}.`;
+          const fR = (v) => (rates && rates.formatRate ? rates.formatRate(v) : String(v));
+          textEl.textContent = `The rate changed from ${fR(pendingRateChange.fromRate)} to ${fR(pendingRateChange.toRate)}.`;
         }
       }
     }
@@ -386,21 +402,23 @@ export function renderAmountStep(container, state, callbacks) {
       state.rateLock = nextLock;
       const newRate = Number(nextLock.rate);
 
-      if (rateEl) rateEl.textContent = `1 ${state.walletCode} = ${newRate.toFixed(2)} ${receiveCurrency}`;
+      const fR = (v) => (rates && rates.formatRate ? rates.formatRate(v) : String(v));
+      const changed = Math.abs(newRate - oldRate) > 1e-6;
+      if (rateEl) rateEl.textContent = `1 ${state.walletCode} = ${fR(newRate)} ${receiveCurrency}`;
 
       const announceEl = container.querySelector("[data-rate-announce]");
-      if (announceEl) announceEl.textContent = `Rate updated to ${newRate.toFixed(2)}`;
+      if (changed && announceEl) announceEl.textContent = `Rate updated to ${fR(newRate)}`;
 
-      if (ui && ui.toast) {
+      if (changed && ui && ui.toast) {
         ui.toast.show({
-          title: `Rate updated to ${newRate.toFixed(2)}`,
-          message: `1 ${state.walletCode} = ${newRate.toFixed(2)} ${receiveCurrency} locked for 60 seconds.`,
+          title: `Rate updated to ${fR(newRate)}`,
+          message: `1 ${state.walletCode} = ${fR(newRate)} ${receiveCurrency} locked for 60 seconds.`,
           variant: "neutral",
           duration: 3200,
         });
       }
 
-      if (Math.abs(newRate - oldRate) > 0.0001 && Number.parseFloat(state.amount) > 0) {
+      if (changed && Number.parseFloat(state.amount) > 0) {
         pendingRateChange = { fromRate: oldRate, toRate: newRate };
       }
 
@@ -595,13 +613,13 @@ export function renderAmountStep(container, state, callbacks) {
         <div class="rate-bridge" data-heuristic="H1">
           <span class="rate-bridge__left">
             <span class="num" style="color:var(--color-text); font-weight:500;" data-bridge-rate>
-              1 ${escapeHtml(state.walletCode)} = ${Number(lock ? lock.rate : 1).toFixed(2)} ${escapeHtml(receiveCurrency)}
+              1 ${escapeHtml(state.walletCode)} = ${rates && rates.formatRate ? rates.formatRate(lock ? lock.rate : 1) : Number(lock ? lock.rate : 1)} ${escapeHtml(receiveCurrency)}
             </span>
             <button
               type="button"
               class="help-tip-btn"
               aria-label="What is the mid-market rate?"
-              data-tooltip="What is the mid-market rate? The real global exchange rate between currencies with zero hidden markup."
+              data-tooltip="Interbank mid-market reference rate. It can differ from the rate shown by a local money changer."
               data-heuristic="H10"
             >?</button>
           </span>
@@ -725,6 +743,7 @@ export function renderAmountStep(container, state, callbacks) {
 
     bindEvents();
     updateLockRing();
+    lastTheyGetStr = "";
     renderDynamic(false);
   };
 
@@ -788,6 +807,7 @@ export function renderAmountStep(container, state, callbacks) {
         opt.addEventListener("click", () => {
           if (opt.disabled) return;
           state.walletCode = opt.getAttribute("data-pick-wallet");
+          syncReceiveCurrency();
           walletMenuOpen = false;
           pendingRateChange = null;
           duplicateAcknowledged = false;
@@ -924,8 +944,9 @@ export function renderAmountStep(container, state, callbacks) {
 
   lockInterval = window.setInterval(updateLockRing, 1000);
   if (store) {
-    unsubStore = store.subscribe(() => {
-      // Refresh available balance seamlessly after inline Add Money
+    unsubStore = store.subscribe((ev) => {
+      // Refresh available balance seamlessly after inline Add Money (ignore unrelated tx/pref polls)
+      if (ev && ev.reason && ev.reason !== "wallets") return;
       render();
     });
   }

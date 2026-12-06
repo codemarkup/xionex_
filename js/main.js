@@ -462,7 +462,12 @@
     const exGetEl = root.querySelector("[data-pricing-ex-get]");
 
     const render = () => {
-      const rate = Xionex.rates.getRate("USD", "PKR") || 278.45;
+      const rate = Xionex.rates.getRate("USD", "PKR");
+      if (!Number.isFinite(rate) || rate <= 0) {
+        if (sendRateEl) sendRateEl.textContent = "—";
+        if (exRateEl) exRateEl.textContent = "—";
+        return;
+      }
       const amount = 1000;
       const fmt = (val, code) => Xionex.rates.formatAmount(val, code, 2);
       const rateStr = `1 USD = ${Xionex.rates.formatRate(rate, "PKR")} PKR`;

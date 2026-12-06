@@ -117,7 +117,7 @@ export function renderSummaryCard(container, state, mobileEls = {}) {
             >?</button>
           </span>
           <span class="send-summary__val num">
-            1 ${escapeHtml(state.fromCode)} = ${Number(q.midRate).toFixed(2)} ${escapeHtml(state.toCode)}
+            1 ${escapeHtml(state.fromCode)} = ${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(q.midRate) : Number(q.midRate).toPrecision(4)} ${escapeHtml(state.toCode)}
           </span>
         </div>
 
@@ -154,7 +154,7 @@ export function renderSummaryCard(container, state, mobileEls = {}) {
           </svg>
         </button>
         <p class="summary-breakdown__copy num" ${breakdownOpen ? "" : "hidden"}>
-          Total from your wallet = You pay (${escapeHtml(vals.pay)}) + 0.25% fee (${escapeHtml(vals.fee)}). Converted at the mid-market rate (${Number(q.midRate).toFixed(2)}) with zero hidden spread.
+          Total from your wallet = You pay (${escapeHtml(vals.pay)}) + 0.25% fee (${escapeHtml(vals.fee)}). Converted at the mid-market rate (${window.Xionex && window.Xionex.rates ? window.Xionex.rates.formatRate(q.midRate) : Number(q.midRate).toPrecision(4)}) with zero hidden spread.
         </p>
       </div>
     `;

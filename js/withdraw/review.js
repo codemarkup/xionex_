@@ -77,7 +77,7 @@ export function renderReviewStep(container, state, callbacks) {
 
   const getActiveRate = () => {
     if (state.walletCode === "PKR") return 1;
-    return (state.rateLock && state.rateLock.rate) || (rates && rates.getRate(state.walletCode, "PKR")) || 278.45;
+    return (state.rateLock && state.rateLock.rate) || (rates && rates.getRate(state.walletCode, "PKR")) || 0;
   };
 
   const isRateExpired = () =>
@@ -113,6 +113,39 @@ export function renderReviewStep(container, state, callbacks) {
   const commitWithdrawal = (q) => {
     if (submitted) return;
     submitted = true;
+    // BACKEND HOOK
+    if (window.XionexBackend && window.XionexBackend.enabled && window.XionexBackend.money) {
+      state.idempotencyKey = state.idempotencyKey || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+      const forceFail = new URLSearchParams(window.location.search).get("debug") === "fail";
+      const payoutLabel = `${method ? method.name : "Account"} ${acc ? acc.accountMasked : ""}`.trim();
+      window.XionexBackend.money.withdraw({
+        from: state.walletCode,
+        amount: Number(state.amount) || 0,
+        method: method && method.type === "bank" ? "bank" : "mobile",
+        payoutLabel,
+        rate: q.rate,
+        key: state.idempotencyKey,
+        forceFail,
+      }).then((res) => {
+        if (!res || !res.ok || !res.transaction) {
+          submitted = false;
+          if (res && res.code === "network_error") window.XionexBackend.money.getWallets();
+          if (ui && ui.toast) {
+            ui.toast.show({
+              title: "Couldn't submit withdrawal",
+              message: (res && res.error) || "Please check your balance and try again.",
+              variant: "error",
+              duration: 4000,
+            });
+          }
+          render(false);
+          return;
+        }
+        state.completedRef = res.transaction.ref;
+        callbacks.onCompleted(res.transaction.ref);
+      });
+      return;
+    }
     const res = store.withdraw({
       walletCode: state.walletCode,
       amount: Number(state.amount) || 0,
@@ -419,7 +452,7 @@ export function renderReviewStep(container, state, callbacks) {
     const refreshBtn = container.querySelector("[data-wd-refresh-rate]");
     if (refreshBtn && rates) {
       refreshBtn.addEventListener("click", () => {
-        const nextRate = rates.getRate(state.walletCode, "PKR") || 278.45;
+        const nextRate = rates.getRate(state.walletCode, "PKR") || 0;
         state.rateLock = {
           from: state.walletCode,
           to: "PKR",

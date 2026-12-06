@@ -74,18 +74,25 @@ export function renderResultStep(container, state, callbacks) {
       confirmBtn.parentNode.replaceChild(freshBtn, confirmBtn);
       freshBtn.addEventListener("click", () => {
         ui.modal.close();
-        const res = store.cancelTransfer(tx.ref);
-        if (ui.toast) {
-          ui.toast.show({
-            title: res.ok ? "Transfer cancelled" : "Cannot cancel",
-            message: res.ok
-              ? `Full refund of ${tx.currency} ${fmt(totalRefund, tx.currency)} returned to your wallet.`
-              : res.error,
-            variant: res.ok ? "neutral" : "warning",
-            duration: 3800,
-          });
+        const showCancelResult = (res) => {
+          if (ui.toast) {
+            ui.toast.show({
+              title: res.ok ? "Transfer cancelled" : "Cannot cancel",
+              message: res.ok
+                ? `Full refund of ${tx.currency} ${fmt(totalRefund, tx.currency)} returned to your wallet.`
+                : res.error,
+              variant: res.ok ? "neutral" : "warning",
+              duration: 3800,
+            });
+          }
+          render();
+        };
+        // BACKEND HOOK
+        if (window.XionexBackend && window.XionexBackend.enabled && window.XionexBackend.money) {
+          window.XionexBackend.money.cancelPending(tx.ref).then(showCancelResult);
+          return;
         }
-        render();
+        showCancelResult(store.cancelTransfer(tx.ref));
       });
     }
 
