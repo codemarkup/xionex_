@@ -956,6 +956,13 @@ html.is-motion-paused .signup-step {
 
 /* Native date input dark styling */
 .input[type="date"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
   font-family: var(--font-ui);
   font-size: var(--type-body-s);
   font-variant-numeric: tabular-nums lining-nums;

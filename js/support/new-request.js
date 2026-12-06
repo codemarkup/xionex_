@@ -41,15 +41,6 @@ const MAX_FILES = 3;
 const ALLOWED_MIME = new Set(["image/png", "image/jpeg", "application/pdf"]);
 const SAFETY_RE = /\b(hacked|stolen|unauthori[sz]ed|scam|phishing)\b/i;
 
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 function fmt(val, code) {
   if (window.Xionex && window.Xionex.currencies) {
     return window.Xionex.currencies.format(val, code);
