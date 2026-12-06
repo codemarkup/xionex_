@@ -154,6 +154,10 @@ export function renderSecuritySection(container, helpers = {}) {
     curErr = "";
     pwOpen = false;
     render();
+    // BACKEND HOOK
+    if (window.XionexBackend && window.XionexBackend.enabled && window.XionexBackend.notifications) {
+      window.XionexBackend.notifications.recordEvent("security", "Password updated", "Your account password was changed.");
+    }
     if (ui && ui.toast) {
       ui.toast.show({
         title: "Password updated",
@@ -233,6 +237,10 @@ export function renderSecuritySection(container, helpers = {}) {
         };
         footerEl.querySelector("[data-ts-saved]").onclick = () => {
           store.updateProfile({ security: { twoStep: true } });
+          // BACKEND HOOK
+          if (window.XionexBackend && window.XionexBackend.enabled && window.XionexBackend.notifications) {
+            window.XionexBackend.notifications.recordEvent("security", "Two-step verification turned on", "Two-step verification is now active on your account.");
+          }
           store.addNotification({
             title: "Two-step verification enabled",
             message: "Demo authenticator and 8 backup codes are now active.",
@@ -611,6 +619,10 @@ export function renderSecuritySection(container, helpers = {}) {
           const ok = await helpers.requestReauth("Confirm your password to turn off two-step verification.");
           if (ok) {
             store.updateProfile({ security: { twoStep: false } });
+            // BACKEND HOOK
+            if (window.XionexBackend && window.XionexBackend.enabled && window.XionexBackend.notifications) {
+              window.XionexBackend.notifications.recordEvent("security", "Two-step verification turned off", "Two-step verification was turned off.");
+            }
             if (ui && ui.toast) {
               ui.toast.show({ title: "Two-step verification turned off", message: "You can re-enable it anytime.", variant: "neutral", duration: 3000 });
             }

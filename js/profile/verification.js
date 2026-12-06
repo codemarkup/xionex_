@@ -9,14 +9,7 @@
      after 6s (3s with ?debug=fast) + bell notification
    ========================================================================== */
 
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+import { escapeHtml, safeUrl } from "../shared/escape.js";
 
 function fmtPkr(n) {
   if (window.Xionex && window.Xionex.currencies) {
@@ -121,8 +114,8 @@ export function renderVerificationSection(container, helpers = {}) {
                   ${
                     item.done
                       ? `<span class="text-muted" style="font-size:0.75rem;">Completed</span>`
-                      : item.href
-                      ? `<a href="${item.href}" class="btn-link">${escapeHtml(item.actionLabel)}</a>`
+                      : safeUrl(item.href)
+                      ? `<a href="${escapeHtml(safeUrl(item.href))}" class="btn-link">${escapeHtml(item.actionLabel)}</a>`
                       : `<button type="button" class="btn-link" data-ver-check-idx="${idx}">${escapeHtml(item.actionLabel)}</button>`
                   }
                 </div>
@@ -230,7 +223,11 @@ export function renderVerificationSection(container, helpers = {}) {
             });
           }
           const delayMs = isFastDebug() ? 3000 : 6000;
-          window.setTimeout(() => {
+          window.setTimeout(async () => {
+            // BACKEND HOOK: upgrade tier server-side via request_verification_demo RPC
+            if (window.XionexBackend && window.XionexBackend.enabled && window.XionexBackend.money) {
+              await window.XionexBackend.money.requestVerificationDemo();
+            }
             store.updateProfile({
               tier: "Verified",
               verificationReview: "verified",

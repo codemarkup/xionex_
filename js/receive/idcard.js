@@ -10,15 +10,7 @@
 
 import { buildPayUri } from "../shared/xid.js";
 import { renderQrSvg, exportQrPng } from "../shared/qr.js";
-
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+import { escapeHtml } from "../shared/escape.js";
 
 function splitNameAccent(fullName) {
   const parts = String(fullName || "Xionex User").trim().split(/\s+/);

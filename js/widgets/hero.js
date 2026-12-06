@@ -16,6 +16,16 @@
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/`/g, "&#96;");
+  }
+
   function isMotionOff() {
     return (
       reducedMotionQuery.matches ||
@@ -140,23 +150,61 @@
    * Builds realistic trailing portfolio points ending at the current total PKR balance.
    */
   function buildSeries(totalPkr, range) {
-    const now = Date.now();
-    const configs = {
-      "24h": { count: 16, stepMs: 90 * 60 * 1000, factors: [0.972, 0.976, 0.971, 0.980, 0.985, 0.979, 0.988, 0.992, 0.986, 0.991, 0.994, 0.989, 0.996, 0.998, 0.995, 1.0] },
-      "7d":  { count: 14, stepMs: 12 * 60 * 60 * 1000, factors: [0.89, 0.91, 0.90, 0.93, 0.92, 0.95, 0.94, 0.96, 0.955, 0.97, 0.98, 0.975, 0.99, 1.0] },
-      "30d": { count: 15, stepMs: 2 * 24 * 60 * 60 * 1000, factors: [0.76, 0.79, 0.81, 0.78, 0.84, 0.86, 0.85, 0.89, 0.91, 0.90, 0.94, 0.96, 0.95, 0.98, 1.0] },
-    };
-    const cfg = configs[range] || configs["7d"];
+    const days = range === "30d" ? 30 : 7;
     const base = Math.max(0, totalPkr);
+    const txs = Xionex.store ? Xionex.store.getTransactions() : [];
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 
-    return cfg.factors.map((f, idx) => {
-      const ts = new Date(now - (cfg.count - 1 - idx) * cfg.stepMs);
-      return {
-        date: ts,
-        label: Xionex.store ? Xionex.store.formatDate(ts) : ts.toLocaleDateString(),
-        value: Number((base * f).toFixed(2)),
-      };
-    });
+    // New account with no transactions: flat empty state
+    if (!txs.length) {
+      const pts = [];
+      for (let i = days - 1; i >= 0; i -= 1) {
+        const d = new Date(now - i * dayMs);
+        pts.push({ date: d, label: dateFmt.format(d), value: Number(base.toFixed(2)) });
+      }
+      return pts;
+    }
+
+    // Reconstruct historical balance per day by reversing completed/pending tx amounts from today backward
+    const currentWallets = Xionex.store ? Xionex.store.getWallets() : [];
+    const running = {};
+    currentWallets.forEach((w) => { running[w.currency] = Number(w.balance) || 0; });
+
+    const pts = [];
+    for (let i = 0; i < days; i += 1) {
+      const dayEnd = new Date(now - i * dayMs);
+      const dayStartMs = dayEnd.getTime() - dayMs;
+      let pkrTotal = 0;
+      Object.keys(running).forEach((cur) => {
+        const r = Xionex.rates ? Xionex.rates.getRate(cur, "PKR") : cur === "PKR" ? 1 : null;
+        if (r) pkrTotal += Math.max(0, running[cur]) * r;
+      });
+      pts.unshift({
+        date: dayEnd,
+        label: i === 0 ? "Today" : dateFmt.format(dayEnd),
+        value: Number(Math.max(0, pkrTotal).toFixed(2)),
+      });
+
+      // Reverse transactions that happened on this day to estimate previous day's balance
+      txs.forEach((tx) => {
+        if (tx.status === "Failed" || tx.status === "Cancelled") return;
+        const ts = new Date(tx.createdAt).getTime();
+        if (ts > dayStartMs && ts <= dayEnd.getTime()) {
+          const amt = Number(tx.amount) || 0;
+          if (running[tx.currency] !== undefined) {
+            running[tx.currency] -= amt;
+          }
+          if (tx.type === "Exchange" && tx.meta && tx.meta.to && tx.meta.get) {
+            if (running[tx.meta.to] !== undefined) {
+              running[tx.meta.to] -= Number(tx.meta.get) || 0;
+            }
+          }
+        }
+      });
+    }
+    return pts;
   }
 
   /* ------------------------------------------------------------------------
@@ -324,6 +372,57 @@
     let activeIdx = null;
     let series = [];
     let shouldAnimateOdo = false;
+    let displayedTotal = 0;
+    let hasAnimatedInitial = false;
+    let countRafId = null;
+
+    const animateBalanceCountUp = (intEl, decEl, targetTotal) => {
+      if (!intEl) return;
+      if (countRafId) {
+        window.cancelAnimationFrame(countRafId);
+        countRafId = null;
+      }
+
+      const writeFormatted = (val) => {
+        const formatted = Xionex.currencies
+          ? Xionex.currencies.format(val, "PKR")
+          : Number(val || 0).toFixed(2);
+        const [iPart, dPart] = formatted.split(".");
+        intEl.textContent = iPart;
+        intEl.dataset.odoInt = iPart;
+        if (decEl) decEl.textContent = `.${dPart || "00"}`;
+      };
+
+      const startVal = hasAnimatedInitial ? displayedTotal : 0;
+      if (isMotionOff() || targetTotal === startVal) {
+        displayedTotal = targetTotal;
+        if (targetTotal > 0) hasAnimatedInitial = true;
+        writeFormatted(targetTotal);
+        return;
+      }
+
+      const duration = 700;
+      const startTime = performance.now();
+
+      const tick = (now) => {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const currentVal = startVal + (targetTotal - startVal) * eased;
+        displayedTotal = currentVal;
+        writeFormatted(currentVal);
+
+        if (progress < 1) {
+          countRafId = window.requestAnimationFrame(tick);
+        } else {
+          displayedTotal = targetTotal;
+          if (targetTotal > 0) hasAnimatedInitial = true;
+          countRafId = null;
+          writeFormatted(targetTotal);
+        }
+      };
+
+      countRafId = window.requestAnimationFrame(tick);
+    };
 
     const renderSkeleton = () => {
       slotEl.innerHTML = `
@@ -404,12 +503,18 @@
 
       const firstVal = series[0].value;
       const lastVal = series[series.length - 1].value;
-      const pct = firstVal > 0 ? ((lastVal - firstVal) / firstVal) * 100 : 0;
+      const hasStart = firstVal > 0;
+      const pct = hasStart ? ((lastVal - firstVal) / firstVal) * 100 : 0;
       const isUp = pct >= 0;
 
       if (deltaEl) {
-        deltaEl.className = `portfolio-chart__delta${isUp ? "" : " portfolio-chart__delta--down"}`;
-        deltaEl.textContent = `${isUp ? "▲ +" : "▼ "}${Math.abs(pct).toFixed(2)}% (${range})`;
+        if (!hasStart) {
+          deltaEl.className = "portfolio-chart__delta";
+          deltaEl.textContent = "—";
+        } else {
+          deltaEl.className = `portfolio-chart__delta${isUp ? "" : " portfolio-chart__delta--down"}`;
+          deltaEl.textContent = `${isUp ? "▲ +" : "▼ "}${Math.abs(pct).toFixed(2)}% (${range})`;
+        }
       }
 
       if (srSummary) {
@@ -568,11 +673,11 @@
           <section class="hero-balance-card glass-card" data-hero-card aria-labelledby="hero-balance-heading">
             <div class="hero-balance__top">
               <h1 id="hero-balance-heading" class="hero-balance__greeting" data-heuristic="H2">
-                ${greeting}, <em class="serif-em">${firstName}</em>
+                ${escapeHtml(greeting)}, <em class="serif-em">${escapeHtml(firstName)}</em>
               </h1>
               <div class="hero-balance__badges">
                 <div class="xid-chip" data-heuristic="H4" data-tooltip="Your Xionex ID (Shortcut: C)">
-                  <span class="xid-chip__code" data-hero-xid data-heuristic="H6">${xid || "XNX-0000-0000"}</span>
+                  <span class="xid-chip__code" data-hero-xid data-heuristic="H6">${escapeHtml(xid || "XNX-0000-0000")}</span>
                   <button
                     type="button"
                     class="xid-chip__copy"
@@ -632,7 +737,6 @@
                 </div>
 
                 <div class="segmented" role="group" aria-label="Chart time range" data-heuristic="H4">
-                  <button type="button" class="segmented__btn" data-chart-range="24h" aria-pressed="false">24h</button>
                   <button type="button" class="segmented__btn" data-chart-range="7d" aria-pressed="true">7d</button>
                   <button type="button" class="segmented__btn" data-chart-range="30d" aria-pressed="false">30d</button>
                 </div>
@@ -759,6 +863,13 @@
       }
 
       // Dynamic updates
+      const xidEl = slotEl.querySelector("[data-hero-xid]");
+      if (xidEl && Xionex.store && Xionex.store.getXionexId) {
+        const latestXid = Xionex.store.getXionexId();
+        if (latestXid && xidEl.textContent !== latestXid) {
+          xidEl.textContent = latestXid;
+        }
+      }
       const intEl = slotEl.querySelector("[data-hero-int]");
       const decEl = slotEl.querySelector("[data-hero-dec]");
       const eyeBtn = slotEl.querySelector("[data-hero-eye]");
@@ -767,14 +878,17 @@
       const sendNote = slotEl.querySelector("[data-hero-send-note]");
 
       if (prefs.hideBalance) {
+        if (countRafId) {
+          window.cancelAnimationFrame(countRafId);
+          countRafId = null;
+        }
         if (intEl) {
           intEl.textContent = "••••••";
           intEl.dataset.odoInt = "";
         }
         if (decEl) decEl.textContent = "";
       } else {
-        renderHeroOdometer(intEl, intPart, shouldAnimateOdo);
-        if (decEl) decEl.textContent = `.${decPart || "00"}`;
+        animateBalanceCountUp(intEl, decEl, totalPkr);
       }
       shouldAnimateOdo = false;
 

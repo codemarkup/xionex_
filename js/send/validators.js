@@ -21,14 +21,7 @@ export function getCountry(code) {
   return COUNTRIES.find((c) => c.code === code) || COUNTRIES[0];
 }
 
-export function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+export { escapeHtml, safeUrl } from "../shared/escape.js";
 
 export function getInitials(name) {
   const parts = String(name || "").trim().split(/\s+/).filter(Boolean);

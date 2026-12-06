@@ -104,12 +104,29 @@
   /* ------------------------------------------------------------------------
      1. Session Guard & Sign-Out with Pending Transaction Check (H5)
      ------------------------------------------------------------------------ */
+  // BACKEND HOOK: signOut calls Supabase auth.signOut() when enabled
   function performSignOut(notice) {
-    if (Xionex.store) {
-      Xionex.store.clearSession();
-      if (notice) Xionex.store.setAuthNotice(notice);
+    const finish = () => {
+      if (Xionex.store) {
+        Xionex.store.clearSession();
+        if (notice) Xionex.store.setAuthNotice(notice);
+      }
+      window.location.replace("./login.html");
+    };
+    if (global.XionexBackend && global.XionexBackend.enabled && global.XionexBackend.auth) {
+      if (global.XionexBackend.money) {
+        global.XionexBackend.money.stopPolling();
+        global.XionexBackend.money.clearCache();
+      }
+      // BACKEND HOOK
+      if (global.XionexBackend.notifications) {
+        global.XionexBackend.notifications.stop();
+        global.XionexBackend.notifications.clearCache();
+      }
+      global.XionexBackend.auth.signOut().finally(finish);
+      return;
     }
-    window.location.replace("./login.html");
+    finish();
   }
 
   function requestSignOut() {
@@ -129,6 +146,48 @@
 
   function enforceSessionGuard() {
     if (!Xionex.store) return null;
+    // BACKEND HOOK: verify real Supabase session & cross-tab sign-out when enabled
+    if (global.XionexBackend && global.XionexBackend.enabled) {
+      global.XionexBackend.ready.then(async (ok) => {
+        if (!ok || !global.XionexBackend.auth) return;
+        const res = await global.XionexBackend.auth.getSession();
+        if (!res.ok && res.code === "NETWORK_ERROR") {
+          if (Xionex.ui && Xionex.ui.toast) {
+            Xionex.ui.toast.show({
+              title: "Offline",
+              message: "Couldn't reach Xionex servers. Check your connection.",
+              variant: "error",
+              duration: 5000,
+            });
+          }
+          return;
+        }
+        if (!res.session || !res.user) {
+          Xionex.store.clearSession();
+          Xionex.store.setAuthNotice("Please sign in to continue");
+          window.location.replace("./login.html");
+          return;
+        }
+        if (res.profile && Xionex.store.hydrateFromBackendProfile) {
+          Xionex.store.hydrateFromBackendProfile(res.profile);
+        }
+        if (global.XionexBackend.money) {
+          global.XionexBackend.money.refreshAll();
+          global.XionexBackend.money.startPolling();
+        }
+        // BACKEND HOOK
+        if (global.XionexBackend.notifications) {
+          global.XionexBackend.notifications.start();
+        }
+        global.XionexBackend.auth.onAuthChange((event) => {
+          if (event === "SIGNED_OUT") {
+            Xionex.store.clearSession();
+            Xionex.store.setAuthNotice("Please sign in to continue");
+            window.location.replace("./login.html");
+          }
+        });
+      });
+    }
     const session = Xionex.store.getSession();
     if (!session) {
       Xionex.store.setAuthNotice("Please sign in to continue");
@@ -321,25 +380,23 @@
 
     const render = () => {
       const offline = Xionex.rates.isOffline() || !navigator.onLine;
-      const secs = Math.max(
-        0,
-        Math.floor((Date.now() - Xionex.rates.getLastUpdated()) / 1000)
-      );
-      const ageText = secs < 60 ? `${secs}s ago` : `${Math.floor(secs / 60)}m ago`;
+      const statusLabel = Xionex.rates.getStatusLabel
+        ? Xionex.rates.getStatusLabel()
+        : offline
+        ? "Rates offline"
+        : "Updated hourly";
 
       if (dot) {
         dot.classList.toggle("is-offline", offline);
-        const tip = offline
-          ? `Rates offline · last updated ${ageText}`
-          : `Rates live · updated ${ageText}`;
+        const tip = offline ? "Rates offline · showing last known rate" : "Updated hourly";
         dot.setAttribute("data-tooltip", tip);
         dot.setAttribute("aria-label", tip);
       }
 
       if (pill) {
         pill.classList.toggle("is-offline", offline);
-        if (prefixEl) prefixEl.textContent = offline ? "Rates offline ·" : "Rates live ·";
-        if (ageEl) ageEl.textContent = ageText;
+        if (prefixEl) prefixEl.textContent = statusLabel;
+        if (ageEl) ageEl.textContent = "";
       }
     };
 
@@ -347,7 +404,6 @@
     Xionex.rates.subscribe(render);
     window.addEventListener("online", render);
     window.addEventListener("offline", render);
-    window.setInterval(render, 1000);
   }
 
   function initPopovers() {
@@ -418,7 +474,8 @@
 
     if (badge) {
       badge.hidden = unread === 0;
-      badge.textContent = String(unread);
+      // BACKEND HOOK
+      badge.textContent = unread > 9 ? "9+" : String(unread);
     }
 
     if (!listEl) return;
@@ -427,24 +484,67 @@
       return;
     }
 
+    // BACKEND HOOK: kind icons, relative time + exact hover date, reference navigation
+    const isBackend = Boolean(global.XionexBackend && global.XionexBackend.enabled);
+    const esc = (s) =>
+      String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/`/g, "&#96;");
+    const relTime = (iso) => {
+      const diff = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diff < 45) return "Just now";
+      if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)} hr ago`;
+      return `${Math.floor(diff / 86400)} d ago`;
+    };
+    const kindIcon = (kind) => {
+      if (!isBackend) return "";
+      const icons = {
+        deposit: '<path d="M17 7 7 17"/><path d="M15 17H7V9"/>',
+        received: '<path d="M17 7 7 17"/><path d="M15 17H7V9"/>',
+        send: '<path d="M7 17 17 7"/><path d="M9 7h8v8"/>',
+        exchange: '<path d="M7 16V4m0 0-3 3m3-3 3 3"/><path d="M17 8v12m0 0 3-3m-3 3-3-3"/>',
+        withdrawal: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/><path d="M4 21h16"/>',
+        security: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        account: '<circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+      };
+      const path = icons[kind] || icons.account;
+      return `<svg class="icon icon--sm" style="flex-shrink:0;margin-right:6px;" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+    };
+
     listEl.innerHTML = items
-      .map(
-        (n) => `
-          <button type="button" class="notif-item" data-read-notif="${n.id}">
+      .map((n) => {
+        const exact = Xionex.store.formatDate(n.createdAt);
+        const timeText = isBackend ? relTime(n.createdAt) : exact;
+        return `
+          <button type="button" class="notif-item" data-read-notif="${esc(n.id)}"${n.reference ? ` data-notif-ref="${esc(n.reference)}"` : ""}>
             <div class="notif-item__top">
-              <span class="notif-item__title">${n.title}</span>
+              <span class="notif-item__title" style="display:inline-flex;align-items:center;">${kindIcon(n.kind)}${esc(n.title)}</span>
               ${n.read ? "" : '<span class="notif-item__dot" aria-label="Unread"></span>'}
             </div>
-            <span class="notif-item__msg">${n.message}</span>
-            <span class="notif-item__time">${Xionex.store.formatDate(n.createdAt)}</span>
+            <span class="notif-item__msg">${esc(n.message)}</span>
+            <span class="notif-item__time" title="${esc(exact)}">${esc(timeText)}</span>
           </button>
-        `
-      )
+        `;
+      })
       .join("");
 
     listEl.querySelectorAll("[data-read-notif]").forEach((btn) => {
       btn.addEventListener("click", () => {
         Xionex.store.markNotificationRead(btn.getAttribute("data-read-notif"));
+        // BACKEND HOOK
+        const ref = btn.getAttribute("data-notif-ref");
+        if (ref && isBackend) {
+          if (Xionex.widgets && Xionex.widgets.activity && Xionex.widgets.activity.openByRef) {
+            Xionex.widgets.activity.openByRef(ref);
+          } else {
+            window.location.href = `./dashboard.html?tx=${encodeURIComponent(ref)}`;
+          }
+        }
       });
     });
   }
