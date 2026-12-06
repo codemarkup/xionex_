@@ -2273,3 +2273,36 @@ button.profile-check-item:hover {
     padding: 16px 16px calc(64px + 24px);
   }
 }
+
+/* ==========================================================================
+   iOS WebKit Viewport & Safe-Area Hardening (Safari + Chrome/Firefox/Edge on iOS)
+   - Zero impact on non-iOS platforms
+   - No transform / will-change on ancestors of fixed bars
+   ========================================================================== */
+@supports (-webkit-touch-callout: none) {
+  html,
+  body {
+    background-color: var(--color-ink);
+    overscroll-behavior: none;
+  }
+
+  html.is-ios-webkit .app-shell {
+    height: 100dvh;
+    height: var(--app-vh, 100dvh);
+  }
+
+  .app-topbar {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  @media (max-width: 768px) {
+    .app-sidebar {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      height: calc(64px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-main {
+      padding-bottom: calc(64px + 24px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+}
