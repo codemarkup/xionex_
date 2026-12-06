@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -348,7 +348,7 @@
 
           <footer class="app-demo-footer" aria-label="Demo environment notice">
             <span data-heuristic="H2">Demo data: no real money</span>
-            <span>Simulated mid-market history &amp; conversions &middot; Local workspace storage</span>
+            <span>Reference rates, updated hourly &middot; Demo only</span>
           </footer>
         </div>
       </main>
@@ -613,6 +613,8 @@
 
   <!-- Shared Shell Modules + Exchange ES Module -->
   <script type="module" src="./js/shared/xid.js"></script>
+  <!-- BACKEND HOOK -->
+  <script type="module" src="./backend/boot.js"></script>
   <script defer src="./js/shared/logo.js"></script>
   <script defer src="./js/config/currencies.js"></script>
   <script defer src="./js/rates.js"></script>

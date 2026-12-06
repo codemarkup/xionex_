@@ -87,6 +87,11 @@
   }
 
   function userKey(bucket, email) {
+    // BACKEND HOOK: separate localStorage namespace "xionex:sb:<userId>:" in Supabase mode
+    if (global.XionexBackend && global.XionexBackend.enabled) {
+      const sess = readJson(SESSION_KEY, null);
+      if (sess && sess.uid) return `${NS}sb:${sess.uid}:${bucket}`;
+    }
     const clean = String(email || "").trim().toLowerCase();
     return `${NS}${bucket}:${clean}`;
   }
@@ -181,6 +186,9 @@
   function setSession(user) {
     if (!user || !user.email) return null;
     const record = {
+      // BACKEND HOOK: carry Supabase uid and real xionexId on session
+      uid: user.uid || null,
+      xionexId: user.xionexId || null,
       email: String(user.email).trim().toLowerCase(),
       name: String(user.name || "").trim() || user.email.split("@")[0],
       signedInAt: user.signedInAt || new Date().toISOString(),
@@ -240,9 +248,9 @@
     const hour = 60 * 60 * 1000;
     const day = 24 * hour;
 
-    const rUsdPkr = Number(((Xionex.rates && Xionex.rates.getRate("USD", "PKR")) || 278.45).toFixed(2));
-    const rAedPkr = Number(((Xionex.rates && Xionex.rates.getRate("AED", "PKR")) || 75.81).toFixed(2));
-    const rUsdAed = Number(((Xionex.rates && Xionex.rates.getRate("USD", "AED")) || 3.6725).toFixed(4));
+    const rUsdPkr = Number(((Xionex.rates && Xionex.rates.getRate("USD", "PKR")) || 0).toFixed(2));
+    const rAedPkr = Number(((Xionex.rates && Xionex.rates.getRate("AED", "PKR")) || 0).toFixed(2));
+    const rUsdAed = Number(((Xionex.rates && Xionex.rates.getRate("USD", "AED")) || 0).toFixed(4));
 
     const ex1Receive = Number((250 * rUsdPkr).toFixed(2));
     const ex1Fee = Number(Math.max(0.5, 250 * 0.0025).toFixed(2));
@@ -428,6 +436,13 @@
           { code: "CAD" },
         ];
 
+    // BACKEND HOOK: ZERO START in Supabase mode — never seed demo financial or list data
+    if (global.XionexBackend && global.XionexBackend.enabled) {
+      const pKey = userKey("prefs", email);
+      if (!readJson(pKey, null)) writeJson(pKey, { ...DEFAULT_PREFS });
+      return;
+    }
+
     const wallets = currencies.map((c, idx) => ({
       currency: c.code,
       balance: c.code === "PKR" ? 500 : 0,
@@ -482,6 +497,8 @@
   }
 
   function ensureRecipientsSeeded(email) {
+    // BACKEND HOOK: zero start in Supabase mode (no demo recipients)
+    if (global.XionexBackend && global.XionexBackend.enabled) return;
     if (!email) return;
     const rKey = userKey("recipients", email);
     const existing = readJson(rKey, null);
@@ -538,6 +555,8 @@
   let debugFundsApplied = false;
 
   function applyDebugFundsIfRequested(email) {
+    // BACKEND HOOK: disable ?debug=funds in Supabase mode (use Add money RPC for test funds)
+    if (global.XionexBackend && global.XionexBackend.enabled) return;
     if (debugFundsApplied || !email) return;
     try {
       const params = new URLSearchParams(window.location.search);
@@ -564,6 +583,8 @@
   }
 
   function ensureAlertsSeeded(email) {
+    // BACKEND HOOK: zero start in Supabase mode (no demo alerts)
+    if (global.XionexBackend && global.XionexBackend.enabled) return;
     if (!email) return;
     const aKey = userKey("alerts", email);
     const existing = readJson(aKey, null);
@@ -585,6 +606,8 @@
   }
 
   function ensureTicketsSeeded(email) {
+    // BACKEND HOOK: zero start in Supabase mode (no demo tickets)
+    if (global.XionexBackend && global.XionexBackend.enabled) return;
     if (!email) return;
     const tKey = userKey("tickets", email);
     const existing = readJson(tKey, null);
@@ -766,7 +789,12 @@
     if (!authUser) {
       const session = getSession() || {};
       const existingIds = users.map((u) => u.xionexId).filter(Boolean);
-      const assignedXid = (existing && existing.xionexId) || generateUniqueXid(existingIds);
+      // BACKEND HOOK: never invent a client-side Xionex ID in Supabase mode
+      const isBackend = Boolean(global.XionexBackend && global.XionexBackend.enabled);
+      const assignedXid =
+        (session && session.xionexId) ||
+        (existing && existing.xionexId) ||
+        (isBackend ? "" : generateUniqueXid(existingIds));
       authUser = {
         email,
         name: session.name || email.split("@")[0],
@@ -911,6 +939,18 @@
   function getWallets() {
     const email = requireEmail();
     if (!email) return [];
+    // BACKEND HOOK: read live wallets from Supabase money adapter cache
+    if (global.XionexBackend && global.XionexBackend.enabled && global.XionexBackend.money) {
+      const live = global.XionexBackend.money.getCachedWallets();
+      if (Array.isArray(live) && live.length) return live;
+      const codes = ["USD", "PKR", "AED", "SAR", "GBP", "EUR", "CAD"];
+      return codes.map((c, idx) => ({
+        currency: c,
+        balance: 0,
+        walletNumber: maskedWalletNumber(idx),
+        isDemo: false,
+      }));
+    }
     return readJson(userKey("wallets", email), []);
   }
 
@@ -937,7 +977,11 @@
   function getTransactions(filters) {
     const email = requireEmail();
     if (!email) return [];
-    const list = readJson(userKey("transactions", email), []);
+    // BACKEND HOOK: read live transactions from Supabase money adapter cache
+    const list =
+      global.XionexBackend && global.XionexBackend.enabled && global.XionexBackend.money
+        ? global.XionexBackend.money.getCachedTransactions()
+        : readJson(userKey("transactions", email), []);
     if (!filters) return list;
 
     const q = String(filters.q || "").trim().toLowerCase();
@@ -996,9 +1040,32 @@
     return record;
   }
 
-  function deposit({ currency = "PKR", amount = 0, note = "Added money" }) {
+  function deposit({ currency = "PKR", amount = 0, note = "Added money", idempotencyKey }) {
     const numeric = Number(amount);
     if (!Number.isFinite(numeric) || numeric <= 0) return null;
+    // BACKEND HOOK: route Add money through Supabase deposit RPC
+    if (global.XionexBackend && global.XionexBackend.enabled && global.XionexBackend.money) {
+      const key = idempotencyKey || global.XionexBackend.money.newIdempotencyKey();
+      global.XionexBackend.money.deposit(currency, numeric, key).then((res) => {
+        if (!res.ok && Xionex.ui && Xionex.ui.toast) {
+          Xionex.ui.toast.show({
+            title: "Could not add money",
+            message: res.error || "Please try again.",
+            variant: "error",
+            duration: 4200,
+          });
+        }
+      });
+      return {
+        ref: "PENDING",
+        type: "Deposit",
+        amount: numeric,
+        currency,
+        status: "Completed",
+        note,
+        createdAt: new Date().toISOString(),
+      };
+    }
     const tx = addTransaction({
       type: "Deposit",
       amount: numeric,
@@ -1018,16 +1085,26 @@
   }
 
   function getNotifications() {
+    // BACKEND HOOK
+    if (global.XionexBackend && global.XionexBackend.enabled && global.XionexBackend.notifications) {
+      return global.XionexBackend.notifications.getCached();
+    }
     const email = requireEmail();
     if (!email) return [];
     return readJson(userKey("notifications", email), []);
   }
 
   function getUnreadCount() {
+    // BACKEND HOOK
+    if (global.XionexBackend && global.XionexBackend.enabled && global.XionexBackend.notifications) {
+      return global.XionexBackend.notifications.unreadCount();
+    }
     return getNotifications().filter((n) => !n.read).length;
   }
 
   function addNotification({ title, message, category }) {
+    // BACKEND HOOK: in Supabase mode, DB triggers + explicit recordEvent create notifications
+    if (global.XionexBackend && global.XionexBackend.enabled) return null;
     const email = requireEmail();
     if (!email) return null;
     const prof = readJson(userKey("profile", email), null);
@@ -1065,6 +1142,11 @@
   }
 
   function markNotificationRead(id) {
+    // BACKEND HOOK
+    if (global.XionexBackend && global.XionexBackend.enabled && global.XionexBackend.notifications) {
+      global.XionexBackend.notifications.markRead(id);
+      return;
+    }
     const email = requireEmail();
     if (!email) return;
     const nKey = userKey("notifications", email);
@@ -1078,6 +1160,11 @@
   }
 
   function markAllNotificationsRead() {
+    // BACKEND HOOK
+    if (global.XionexBackend && global.XionexBackend.enabled && global.XionexBackend.notifications) {
+      global.XionexBackend.notifications.markAllRead();
+      return;
+    }
     const email = requireEmail();
     if (!email) return;
     const nKey = userKey("notifications", email);
@@ -1970,6 +2057,8 @@
   const WITHDRAW_MIN_PKR = 500;
 
   function ensurePayoutAccountsSeeded(email) {
+    // BACKEND HOOK: zero start in Supabase mode (no demo payout accounts)
+    if (global.XionexBackend && global.XionexBackend.enabled) return;
     if (!email) return;
     const key = userKey("payout_accounts", email);
     const existing = readJson(key, null);
@@ -2100,7 +2189,7 @@
       ? 1
       : hasOverride
       ? Number(overrideRate)
-      : (Xionex.rates && Xionex.rates.getRate(code, "PKR")) || 278.45;
+      : (Xionex.rates && Xionex.rates.getRate(code, "PKR")) || 0;
 
     const payoutPKR = amt > 0 ? Number((amt * rate).toFixed(2)) : 0;
     const exchangeFee =
@@ -2760,7 +2849,107 @@
 
     writeJson(pKey, next);
     notify("profile");
+
+    // BACKEND HOOK: persist editable profile fields to Supabase public.profiles
+    if (global.XionexBackend && global.XionexBackend.enabled && global.XionexBackend.profile) {
+      const dbPatch = {};
+      if (safePartial.fullName !== undefined) dbPatch.full_name = safePartial.fullName;
+      if (safePartial.phone !== undefined) dbPatch.phone = safePartial.phone;
+      if (safePartial.cnic !== undefined) dbPatch.cnic = safePartial.cnic;
+      if (safePartial.dob !== undefined) dbPatch.dob = safePartial.dob;
+      if (safePartial.gender !== undefined) dbPatch.gender = safePartial.gender;
+      if (safePartial.country !== undefined) dbPatch.country = safePartial.country;
+      if (safePartial.discoverableByEmail !== undefined) {
+        dbPatch.discoverable_by_email = Boolean(safePartial.discoverableByEmail);
+      }
+      if (Object.keys(dbPatch).length > 0) {
+        global.XionexBackend.profile.update(dbPatch).then((res) => {
+          if (res && !res.ok && Xionex.ui && Xionex.ui.toast) {
+            Xionex.ui.toast.show({
+              title: "Could not save profile",
+              message: res.error || "Please try again.",
+              variant: "error",
+              duration: 4200,
+            });
+          } else if (res && res.ok && res.profile) {
+            hydrateFromBackendProfile(res.profile);
+          }
+        });
+      }
+    }
+
     return { ok: true, previous: prev, profile: next };
+  }
+
+  // BACKEND HOOK: hydrate local profile cache + directory mirror from real Supabase profile
+  function hydrateFromBackendProfile(bp) {
+    if (!bp || !bp.id) return null;
+    const email = String(bp.email || "").trim().toLowerCase();
+    const curSess = getSession();
+    const nextSess = {
+      uid: bp.id,
+      xionexId: bp.xionex_id || (curSess && curSess.xionexId) || null,
+      email: email || (curSess && curSess.email) || "",
+      name: bp.full_name || (email ? email.split("@")[0] : "User"),
+      signedInAt: (curSess && curSess.signedInAt) || new Date().toISOString(),
+      lastActivity: Date.now(),
+    };
+    writeJson(SESSION_KEY, nextSess);
+    ensureUserSeeded(nextSess.email);
+
+    const pKey = userKey("profile", nextSess.email);
+    const existing = readJson(pKey, {}) || {};
+    const realXid = bp.xionex_id || nextSess.xionexId || existing.xionexId || "";
+    const merged = {
+      ...existing,
+      schemaVersion: PROFILE_SCHEMA_VERSION,
+      xionexId: realXid,
+      fullName: bp.full_name || "",
+      email: nextSess.email,
+      phone: bp.phone || "",
+      cnic: bp.cnic || "",
+      dob: bp.dob || "",
+      gender: bp.gender || "",
+      country: bp.country || "Pakistan",
+      discoverableByEmail: bp.discoverable_by_email !== false,
+      tier: bp.tier || existing.tier || "Basic",
+      verification: {
+        ...(existing.verification || {}),
+        tier: bp.tier || (existing.verification && existing.verification.tier) || "Basic",
+        identityDetails: Boolean(bp.full_name && (bp.cnic || bp.dob)),
+      },
+      sessions: [
+        {
+          id: "sess-current",
+          device: "Current browser",
+          location: bp.country || "Pakistan",
+          lastActive: new Date().toISOString(),
+          current: true,
+        },
+      ],
+      signInHistory: [],
+      createdAt: bp.created_at || existing.createdAt || new Date().toISOString(),
+    };
+    writeJson(pKey, merged);
+
+    // Mirror non-secret identity into local directory so Send-by-Xionex-ID works in-browser
+    if (merged.xionexId && nextSess.email) {
+      const dir = readJson(AUTH_USERS_KEY, []);
+      const idx = dir.findIndex((u) => String(u.email || "").toLowerCase() === nextSess.email);
+      const entry = {
+        email: nextSess.email,
+        name: merged.fullName,
+        xionexId: merged.xionexId,
+        discoverableByEmail: merged.discoverableByEmail,
+      };
+      if (idx >= 0) dir[idx] = { ...dir[idx], ...entry };
+      else dir.push(entry);
+      writeJson(AUTH_USERS_KEY, dir);
+    }
+
+    notify("profile");
+    notify("session");
+    return merged;
   }
 
   async function verifyPassword(candidate) {
@@ -2988,6 +3177,10 @@
   }
 
   function getXionexId() {
+    const sess = getSession();
+    if (global.XionexBackend && global.XionexBackend.enabled && sess && sess.xionexId) {
+      return sess.xionexId;
+    }
     const prof = getProfile();
     return prof ? prof.xionexId : "";
   }
@@ -3257,6 +3450,23 @@
     }
   });
 
+  // BACKEND HOOK: bridge XionexBackend.money updates into store subscribers
+  if (global.XionexBackend && global.XionexBackend.enabled && global.XionexBackend.ready) {
+    global.XionexBackend.ready.then((ok) => {
+      if (ok && global.XionexBackend.money && global.XionexBackend.money.subscribe) {
+        global.XionexBackend.money.subscribe((ev) => {
+          notify((ev && ev.reason) || "transactions");
+        });
+      }
+      // BACKEND HOOK
+      if (ok && global.XionexBackend.notifications && global.XionexBackend.notifications.subscribe) {
+        global.XionexBackend.notifications.subscribe(() => {
+          notify("notifications");
+        });
+      }
+    });
+  }
+
   Xionex.store = {
     getSession,
     setSession,
@@ -3325,6 +3535,7 @@
     setArticleFeedback,
     getProfile,
     updateProfile,
+    hydrateFromBackendProfile,
     verifyPassword,
     changePassword,
     getPasswordLockoutSeconds,
