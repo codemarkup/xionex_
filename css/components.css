@@ -305,6 +305,16 @@
     background-color var(--duration-fast) var(--ease-standard);
 }
 
+.input[type="date"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .input::placeholder,
 .textarea::placeholder {
   font-weight: 400;
