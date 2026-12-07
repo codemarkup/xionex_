@@ -4,7 +4,7 @@
    - Plain list of what demo stores and where ("On this device only")
    - "Download my data": JSON export (profile with masked CNIC, wallets,
      transactions, recipients, tickets) with progress state & toast
-   - "Clear local demo data": shared modal -> 10-second Undo bar (nothing
+   - "Clear local cache": shared modal -> 10-second Undo bar (nothing
      erased until it ends) -> clears & signs out
    - Collapsed "Close my account" danger panel (icon + text):
      * Blocks if any wallet has balance ("Withdraw or exchange your balance
@@ -103,7 +103,7 @@ export function renderPrivacySection(container) {
     undoBarEl.setAttribute("data-heuristic", "H3");
     undoBarEl.innerHTML = `
       <div class="undo-bar__inner">
-        <span class="undo-bar__text">Clearing local demo data&hellip;</span>
+        <span class="undo-bar__text">Clearing local cache&hellip;</span>
         <button type="button" class="btn btn--secondary btn--sm" data-undo-clear>Undo</button>
       </div>
       <div class="undo-bar__track" aria-hidden="true">
@@ -121,7 +121,7 @@ export function renderPrivacySection(container) {
       if (ui && ui.toast) {
         ui.toast.show({
           title: "Cancelled. Nothing was erased.",
-          message: "Your local demo data is intact.",
+          message: "Your local data is intact.",
           variant: "neutral",
           duration: 3200,
         });
@@ -137,7 +137,7 @@ export function renderPrivacySection(container) {
       if (elapsed >= totalMs) {
         clearUndoBar();
         store.clearUserDemoData();
-        store.setAuthNotice("Local demo data cleared.");
+        store.setAuthNotice("Local cache cleared.");
         window.location.replace("./login.html");
       }
     }, 60);
@@ -205,7 +205,7 @@ export function renderPrivacySection(container) {
 
           <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:var(--type-caption); color:var(--color-text-secondary);">
             <li>Profile details (CNIC masked in exports) and verification tier</li>
-            <li>Simulated wallet balances, transactions, and saved recipients</li>
+            <li>Cached wallet balances, transactions, and saved recipients</li>
             <li>Rate alerts, support requests (SP-0000NN), and preferences</li>
           </ul>
 
@@ -224,12 +224,12 @@ export function renderPrivacySection(container) {
 
             <div class="prof-row">
               <div class="prof-row__left">
-                <span class="prof-row__label">Clear local demo data</span>
+                <span class="prof-row__label">Clear local cache</span>
                 <span class="prof-row__hint">Erases local storage after a 10-second Undo bar and signs you out.</span>
               </div>
               <div class="prof-row__actions">
                 <button type="button" class="btn btn--ghost btn--sm" style="color:var(--color-danger);" data-priv-clear data-heuristic="H5">
-                  Clear local demo data
+                  Clear local cache
                 </button>
               </div>
             </div>
@@ -250,7 +250,7 @@ export function renderPrivacySection(container) {
             ${
               isClosureScheduled
                 ? `<span class="chip chip--sm chip--failed">Closure scheduled</span>`
-                : `<button type="button" class="btn-link" style="color:var(--color-danger);" aria-expanded="${closureOpen}" data-close-toggle>${closureOpen ? "Hide" : "Review closure"}</button>`
+                : `<button type="button" class="btn-link" style="color:var(--color-danger);" aria-expanded="false" data-close-toggle disabled aria-disabled="true">Review closure</button>`
             }
           </div>
 
@@ -310,7 +310,7 @@ export function renderPrivacySection(container) {
                   </div>
                 </div>
               `
-              : `<p class="text-muted" style="font-size:var(--type-caption);">Permanently close your demo account after a 7-day grace period.</p>`
+              : `<p class="text-muted" style="font-size:var(--type-caption);">Permanently close your account after a 7-day grace period.</p>`
           }
         </section>
       </div>
@@ -325,6 +325,7 @@ export function renderPrivacySection(container) {
     const togBtn = container.querySelector("[data-close-toggle]");
     if (togBtn) {
       togBtn.addEventListener("click", () => {
+        if (togBtn.disabled) return;
         closureOpen = !closureOpen;
         closeErr = "";
         render();

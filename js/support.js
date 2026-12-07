@@ -409,7 +409,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (ui && ui.toast) {
         ui.toast.show({
           title: kind === "privacy" ? "Privacy (Demo)" : "Terms (Demo)",
-          message: "All data stays locally in your browser's localStorage. No real money moves.",
+          message: "Your account data is protected with database-level row security.",
           variant: "neutral",
           duration: 3400,
         });

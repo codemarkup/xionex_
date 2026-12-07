@@ -186,7 +186,7 @@ export function renderDevicesSection(container, helpers = {}) {
         <section class="prof-card" aria-labelledby="dev-sessions-title" data-heuristic="H6">
           <div class="widget-panel__head">
             <h2 id="dev-sessions-title" class="eyebrow">Active sessions</h2>
-            <span class="chip chip--sm">Demo data</span>
+            <span class="chip chip--sm">Active</span>
           </div>
 
           <div class="prof-rows">
@@ -234,7 +234,7 @@ export function renderDevicesSection(container, helpers = {}) {
         <section class="prof-card" aria-labelledby="dev-activity-title" data-heuristic="H4">
           <div class="widget-panel__head">
             <h2 id="dev-activity-title" class="eyebrow">Recent sign-in activity</h2>
-            <span class="chip chip--sm">Demo data</span>
+            <span class="chip chip--sm">Active</span>
           </div>
 
           ${

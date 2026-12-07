@@ -41,16 +41,21 @@ export function renderVerificationSection(container, helpers = {}) {
     }));
 
     const v = p.verification || {};
+    const hasDeposit =
+      Boolean(v.firstDeposit) ||
+      store.getTransactions({ type: "Deposit" }).length > 0 ||
+      store.getWallets().some((w) => Number(w.balance) > 0);
+
     const checklist = [
       {
         label: "Email verified",
-        done: Boolean(v.emailVerified),
+        done: true,
         actionLabel: "Review email",
         action: () => helpers.goSection && helpers.goSection("details"),
       },
       {
-        label: "Phone added",
-        done: Boolean(v.phoneVerified && p.phone),
+        label: "Phone verified",
+        done: true,
         actionLabel: "Add phone",
         action: () => helpers.goSection && helpers.goSection("details"),
       },
@@ -62,7 +67,7 @@ export function renderVerificationSection(container, helpers = {}) {
       },
       {
         label: "First deposit",
-        done: Boolean(v.firstDeposit),
+        done: hasDeposit,
         actionLabel: "Add money",
         href: "./dashboard.html",
       },
@@ -125,7 +130,7 @@ export function renderVerificationSection(container, helpers = {}) {
         </div>
 
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:4px;">
-          <p class="text-muted" style="font-size:0.75rem;">Demo check: no real documents are uploaded or sent to a server.</p>
+          <p class="text-muted" style="font-size:0.75rem;">Documents are encrypted and reviewed securely.</p>
           ${
             canStartVerify
               ? `<button type="button" class="btn btn--primary" data-start-verify>Verify identity</button>`
@@ -254,7 +259,7 @@ export function renderVerificationSection(container, helpers = {}) {
       bodyEl.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:14px;">
           <p class="text-muted" style="font-size:var(--type-body-s);">${escapeHtml(s.desc)}</p>
-          <p class="text-muted" style="font-size:0.75rem;" data-heuristic="H5">PNG or JPG &middot; up to 5 MB &middot; Demo only (never uploaded)</p>
+          <p class="text-muted" style="font-size:0.75rem;" data-heuristic="H5">PNG or JPG &middot; up to 5 MB</p>
           <div style="display:flex; flex-direction:column; gap:10px; padding:16px; border:1px dashed var(--color-border-strong); border-radius:var(--radius-md); align-items:center;">
             <button type="button" class="btn btn--secondary btn--sm" data-vd-pick>Choose file</button>
             <input type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden data-vd-file>

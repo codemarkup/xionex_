@@ -180,32 +180,6 @@ export function renderPreferencesSection(container, mode = "preferences") {
               </button>
             </div>
           </div>
-
-          <!-- Pause Animations (shared with footer / shell) -->
-          <div class="prof-row">
-            <div class="prof-row__left">
-              <span class="prof-row__label">Pause animations</span>
-              <span class="prof-row__hint">Reduces transitions and chart motion across all pages.</span>
-            </div>
-            <div class="prof-row__actions">
-              <button type="button" role="switch" class="switch" aria-checked="${Boolean(pref.pauseAnimations)}" aria-label="Pause animations" data-pref-motion data-heuristic="H7">
-                <span class="switch__thumb" aria-hidden="true"></span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Language (English only, disabled with reason) -->
-          <div class="prof-row">
-            <div class="prof-row__left">
-              <label for="pref-lang" class="prof-row__label">Language</label>
-              <span class="prof-row__hint">More languages are planned.</span>
-            </div>
-            <div class="prof-row__actions">
-              <select id="pref-lang" class="select" style="min-width:160px;" disabled>
-                <option selected>English</option>
-              </select>
-            </div>
-          </div>
         </div>
       </section>
     `;
@@ -221,9 +195,6 @@ export function renderPreferencesSection(container, mode = "preferences") {
     });
     container.querySelector("[data-pref-hide]").addEventListener("click", () => {
       applyPrefChange({ hideBalance: !hideBal }, "Balance privacy");
-    });
-    container.querySelector("[data-pref-motion]").addEventListener("click", () => {
-      applyPrefChange({ pauseAnimations: !pref.pauseAnimations }, "Motion preference");
     });
     container.querySelector("[data-pref-reset]").addEventListener("click", () => {
       applyPrefChange({ ...DEFAULT_USER_PREFS }, "Default preferences");

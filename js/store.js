@@ -637,7 +637,7 @@
           },
           {
             from: "support",
-            text: "Hello! We checked XN-000023 on the simulated Dubai rail. Could you confirm the recipient's bank branch name so we can finish the demo check?",
+            text: "Hello! We checked XN-000023 on the Dubai rail. Could you confirm the recipient's bank branch name so we can finish the verification?",
             at: new Date(now - 45 * 60 * 1000).toISOString(),
           },
         ],
@@ -2535,13 +2535,13 @@
     const cat = String(ticket.category || "").toLowerCase();
     const refPart = ticket.relatedReference ? ` (${ticket.relatedReference})` : "";
     if (cat.includes("fail")) {
-      return `Demo reply: We checked the simulated rail${refPart}. No money left your wallet, and you can retry safely from Send or Exchange. Would you like to confirm the recipient details?`;
+      return `Support reply: We checked the transfer rail${refPart}. No money left your wallet, and you can retry safely from Send or Exchange. Would you like to confirm the recipient details?`;
     }
     if (cat.includes("fee") || cat.includes("wrong") || cat.includes("amount")) {
       return `Demo reply: We reviewed the fee calculation${refPart}. Exchanges use a transparent 0.25% fee (min 0.50) and international sends use 0.35% (min 0.50) at the mid-market rate. Does that match your receipt?`;
     }
     if (cat.includes("arriv")) {
-      return `Demo reply: Simulated bank-rail payouts settle within 1 business day (a few seconds in demo mode). Could you confirm whether the status in Recent activity is still Pending?`;
+      return `Support reply: Bank-rail payouts settle within 1 business day. Could you confirm whether the status in Recent activity is still Pending?`;
     }
     if (cat.includes("exchange") || cat.includes("rate")) {
       return `Demo reply: Your mid-market rate locks for 30 seconds across the converter, summary, and review panel. Which currency pair were you converting?`;
@@ -3093,7 +3093,7 @@
         : "Not provided";
     return {
       exportedAt: new Date().toISOString(),
-      demoNotice: "Xionex demo workspace export — no real money or live banking data.",
+      exportNotice: "Xionex account data export.",
       profile: prof ? { ...prof, cnic: maskedCnic } : null,
       wallets: getWallets(),
       transactions: getTransactions(),
@@ -3146,7 +3146,7 @@
     if (res.ok) {
       addNotification({
         title: "Account closure cancelled",
-        message: "Your Xionex demo account remains active.",
+        message: "Your Xionex account remains active.",
         category: "securityAlerts",
       });
     }
@@ -3160,7 +3160,7 @@
     const users = readAuthUsers().filter((u) => u.email !== email);
     writeAuthUsers(users);
     clearUserDemoData();
-    setAuthNotice("Your demo account has been closed and local data removed.");
+    setAuthNotice("Your account has been closed and data removed.");
   }
 
   /* ------------------------------------------------------------------------

@@ -256,7 +256,7 @@
         return null;
       }
       if (n > 1000000) {
-        setError("Maximum single demo deposit is 1,000,000.");
+        setError("Maximum single deposit is 1,000,000.");
         return null;
       }
       setError("");
