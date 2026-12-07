@@ -1686,6 +1686,12 @@ html.is-motion-paused .drawer {
   background-color: var(--color-accent);
 }
 
+.switch:disabled,
+.switch[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* Shared Evaluator Mode Overlay (Ctrl+Shift+H across landing, login, signup, dashboard) */
 .eval-layer {
   position: fixed;

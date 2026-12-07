@@ -243,7 +243,7 @@ export function renderSecuritySection(container, helpers = {}) {
           }
           store.addNotification({
             title: "Two-step verification enabled",
-            message: "Demo authenticator and 8 backup codes are now active.",
+            message: "Authenticator and 8 backup codes are now active.",
           });
           closeSafe();
           if (ui && ui.toast) {
@@ -260,7 +260,7 @@ export function renderSecuritySection(container, helpers = {}) {
           <p class="text-muted" style="font-size:var(--type-body-s);">
             Enter this demo setup key in an authenticator app, then enter the 6-digit demo code shown in the toast.
           </p>
-          <div class="prof-secret-box" aria-label="Demo authenticator secret key">${demoSecret}</div>
+          <div class="prof-secret-box" aria-label="Authenticator secret key">${demoSecret}</div>
           <div class="otp-grid" data-ts-boxes>
             ${[1, 2, 3, 4, 5, 6]
               .map((n) => `<input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Digit ${n}">`)
@@ -314,7 +314,7 @@ export function renderSecuritySection(container, helpers = {}) {
     }
     if (ui && ui.toast) {
       ui.toast.show({
-        title: `Demo authenticator code: ${demoCode}`,
+        title: `Authenticator code: ${demoCode}`,
         message: "Use this 6-digit code to finish two-step setup.",
         variant: "accent",
         duration: 10000,
@@ -331,9 +331,6 @@ export function renderSecuritySection(container, helpers = {}) {
     const scoreLabel = scorePoints >= 3 ? "Strong" : scorePoints === 2 ? "Good" : "Fair";
 
     const improvements = [];
-    if (!sec.twoStep) {
-      improvements.push({ label: "Turn on two-step verification", action: "2fa" });
-    }
     if (!sec.signInAlerts) {
       improvements.push({ label: "Enable sign-in alerts", action: "alerts" });
     }
@@ -460,7 +457,7 @@ export function renderSecuritySection(container, helpers = {}) {
               </div>
               ${
                 !pwOpen
-                  ? `<div class="prof-row__actions"><button type="button" class="btn-link" data-pw-open>Change password</button></div>`
+                  ? `<div class="prof-row__actions"><button type="button" class="btn-link" data-pw-open disabled aria-disabled="true">Change password</button></div>`
                   : ""
               }
             </div>
@@ -470,7 +467,7 @@ export function renderSecuritySection(container, helpers = {}) {
               <div class="prof-row__left">
                 <span class="prof-row__label">Two-step verification</span>
                 <div class="prof-row__val" style="font-size:var(--type-body-s); font-weight:400; color:var(--color-text-secondary);">
-                  ${sec.twoStep ? "Enabled (demo authenticator + backup codes)" : "Add a 6-digit code step when signing in."}
+                  ${sec.twoStep ? "Enabled (authenticator + backup codes)" : "Add a 6-digit code step when signing in."}
                 </div>
               </div>
               <div class="prof-row__actions">
@@ -482,6 +479,8 @@ export function renderSecuritySection(container, helpers = {}) {
                   aria-label="Toggle two-step verification"
                   data-sec-2fa
                   data-heuristic="H4"
+                  disabled
+                  aria-disabled="true"
                 >
                   <span class="switch__thumb" aria-hidden="true"></span>
                 </button>
@@ -541,6 +540,7 @@ export function renderSecuritySection(container, helpers = {}) {
     const openPwBtn = container.querySelector("[data-pw-open]");
     if (openPwBtn) {
       openPwBtn.addEventListener("click", () => {
+        if (openPwBtn.disabled) return;
         pwOpen = true;
         render();
         const inp = container.querySelector("[data-pw-cur]");
@@ -613,6 +613,7 @@ export function renderSecuritySection(container, helpers = {}) {
     const twoStepBtn = container.querySelector("[data-sec-2fa]");
     if (twoStepBtn) {
       twoStepBtn.addEventListener("click", async () => {
+        if (twoStepBtn.disabled) return;
         if (!sec.twoStep) {
           openTwoStepSetupModal();
         } else if (helpers.requestReauth) {
@@ -643,12 +644,7 @@ export function renderSecuritySection(container, helpers = {}) {
 
   return {
     refresh: render,
-    openPasswordPanel() {
-      pwOpen = true;
-      render();
-      const inp = container.querySelector("[data-pw-cur]");
-      if (inp) inp.focus();
-    },
+    openPasswordPanel() {},
     isEditing: () => pwOpen && Boolean(curPw || newPw || confPw),
     discardEdit() {
       pwOpen = false;

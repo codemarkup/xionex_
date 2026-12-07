@@ -22,7 +22,7 @@ function fmt(val, code) {
 function downloadTextReceipt(tx, dateStr) {
   const absAmt = Math.abs(Number(tx.amount) || 0);
   const lines = [
-    "XIONEX TRANSFER RECEIPT (DEMO DATA)",
+    "XIONEX TRANSFER RECEIPT",
     "===================================",
     `Reference: ${tx.ref}`,
     `Status: ${tx.status}`,

@@ -412,7 +412,6 @@ export function renderDetailsSection(container, helpers = {}) {
       <section class="prof-card" aria-labelledby="prof-details-title" data-heuristic="H4">
         <div class="widget-panel__head">
           <h2 id="prof-details-title" class="eyebrow">Personal details</h2>
-          <span class="text-muted shortcut-hint-mobile-hide" style="font-size:0.75rem;">Press <span class="kbd">E</span> to edit</span>
         </div>
 
         <div class="prof-rows" data-heuristic="H6">
@@ -477,7 +476,7 @@ export function renderDetailsSection(container, helpers = {}) {
                               ? `<button type="button" class="btn-link" data-cnic-show data-heuristic="H5">Show</button>`
                               : ""
                           }
-                          <button type="button" class="btn-link" data-prof-edit="${r.key}" data-heuristic="H8">Edit</button>
+                          <button type="button" class="btn-link" data-prof-edit="${r.key}" data-heuristic="H8" disabled aria-disabled="true">Edit</button>
                         </div>
                       `
                       : ""
@@ -496,6 +495,7 @@ export function renderDetailsSection(container, helpers = {}) {
   const bindEvents = (p) => {
     container.querySelectorAll("[data-prof-edit]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (btn.disabled) return;
         const key = btn.getAttribute("data-prof-edit");
         editingRow = key;
         draftVal = p[key] || "";
@@ -651,17 +651,7 @@ export function renderDetailsSection(container, helpers = {}) {
       fieldError = "";
       render();
     },
-    startFirstEdit: () => {
-      const p = store ? store.getProfile() : null;
-      if (!p || editingRow) return;
-      editingRow = "fullName";
-      draftVal = p.fullName || "";
-      touched = false;
-      fieldError = "";
-      render();
-      const inp = container.querySelector("[data-prof-edit-input]");
-      if (inp) inp.focus();
-    },
+    startFirstEdit: () => {},
     destroy() {
       clearCnicTimer();
     },

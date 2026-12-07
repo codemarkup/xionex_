@@ -183,7 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (ui && ui.toast) {
           ui.toast.show({
             title: `Demo code: ${expectedCode}`,
-            message: `Simulated verification code for ${target}.`,
+            message: `Verification code for ${target}.`,
             variant: "accent",
             duration: 9000,
           });
@@ -403,11 +403,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!p) return;
 
     const v = p.verification || {};
+    const hasDeposit =
+      Boolean(v.firstDeposit) ||
+      store.getTransactions({ type: "Deposit" }).length > 0 ||
+      store.getWallets().some((w) => Number(w.balance) > 0);
     const doneCount = [
-      v.emailVerified,
-      v.phoneVerified && Boolean(p.phone),
+      true,
+      true,
       p.tier === "Verified" || p.tier === "Premium",
-      v.firstDeposit,
+      hasDeposit,
     ].filter(Boolean).length;
 
     const r = 16;
@@ -454,15 +458,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 <svg class="icon" style="width:12px;height:12px;" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
                 <span>${escapeHtml(p.tier)}</span>
               </span>
-            </div>
-            <div class="prof-header__photo-actions">
-              <button type="button" class="btn-link" style="min-height:30px; padding-left:0;" data-prof-change-photo>Change photo</button>
-              <input type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden data-prof-photo-input>
-              ${
-                p.photoDataUrl
-                  ? `<button type="button" class="btn-link" style="min-height:30px; color:var(--color-text-muted);" data-prof-remove-photo data-heuristic="H3">Remove photo</button>`
-                  : ""
-              }
             </div>
           </div>
         </div>
