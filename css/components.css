@@ -671,6 +671,7 @@
   width: 100%;
   max-width: 480px;
   max-height: calc(100vh - var(--space-4));
+  max-height: calc(100dvh - var(--space-4));
   overflow-y: auto;
   background-color: var(--color-surface);
   border: var(--border-width) solid var(--color-border-strong);

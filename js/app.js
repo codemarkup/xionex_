@@ -1836,6 +1836,16 @@
     };
 
     const expiry = initInactivityGuard();
+    if ("scrollRestoration" in history) {
+      try { history.scrollRestoration = "manual"; } catch {}
+    }
+    const resetOuterScroll = () => {
+      if (window.scrollY !== 0 || window.scrollX !== 0) {
+        window.scrollTo(0, 0);
+      }
+    };
+    resetOuterScroll();
+    window.addEventListener("pageshow", resetOuterScroll);
     const customise = initCustomiseDrawer();
     const tour = initFirstVisitTour();
     const palette = initCommandPalette({

@@ -14,6 +14,17 @@
   display: none;
 }
 
+/* Lock outer viewport on app-shell pages so mobile 100vh > 100dvh can never
+   scroll .app-topbar off-screen; only .app-main scrolls internally. */
+html,
+body {
+  height: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 /* --------------------------------------------------------------------------
    1. App Shell Grid (100dvh, 240px Sidebar -> 72px Collapsed Icon Rail)
    -------------------------------------------------------------------------- */
