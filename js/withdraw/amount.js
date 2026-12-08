@@ -107,6 +107,13 @@ export function renderAmountStep(container, state, callbacks) {
     const remDaily = store.getRemainingDailyLimit();
     const isOffline = Boolean(rates && rates.isOffline && rates.isOffline());
 
+    if (state.walletCode !== "PKR") {
+      return {
+        valid: false,
+        type: "unsupported-currency",
+        error: `Withdrawal of ${state.walletCode} isn't available. Only PKR can be withdrawn.`,
+      };
+    }
     if (isOffline && state.walletCode !== "PKR") {
       return { valid: false, type: "offline", error: "Live rates are offline. Retry to continue." };
     }
@@ -157,6 +164,7 @@ export function renderAmountStep(container, state, callbacks) {
   };
 
   const applyPct = (fraction) => {
+    if (state.walletCode !== "PKR") return;
     const maxAmt = store.getMaxWithdrawAmount(state.walletCode, state.methodId || "jazzcash", getActiveRate());
     if (maxAmt <= 0) return;
     const target = fraction >= 1 ? maxAmt : Number((maxAmt * fraction).toFixed(2));
@@ -245,7 +253,25 @@ export function renderAmountStep(container, state, callbacks) {
           .join("")}
       </div>
 
-      <div class="wd-amount-box${!val.valid && val.type !== "empty" && val.type !== "duplicate" ? " is-error" : ""}">
+      ${
+        isForeign
+          ? `
+            <div class="alert-banner" role="alert" data-heuristic="H5" style="margin-top:12px; margin-bottom:12px;">
+              <div class="alert-banner__body">
+                <svg class="icon icon--sm alert-banner__icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 8v4"></path>
+                  <path d="M12 16h.01"></path>
+                </svg>
+                <span>Withdrawal of <strong>${escapeHtml(state.walletCode)}</strong> isn't available. Only <strong>PKR</strong> can be withdrawn.</span>
+              </div>
+              <a href="./exchange.html?from=${encodeURIComponent(state.walletCode)}&amp;to=PKR" class="btn btn--secondary btn--sm" data-heuristic="H9">Convert to PKR</a>
+            </div>
+          `
+          : ""
+      }
+
+      <div class="wd-amount-box${!val.valid && val.type !== "empty" && val.type !== "duplicate" && val.type !== "unsupported-currency" ? " is-error" : ""}">
         <span class="wd-amount-cur">${escapeHtml(state.walletCode)}</span>
         <input
           id="wd-amount-field"
@@ -259,14 +285,15 @@ export function renderAmountStep(container, state, callbacks) {
           aria-label="Withdrawal amount in ${escapeHtml(state.walletCode)}"
           data-wd-amount-input
           data-heuristic="H5"
+          ${isForeign ? "disabled" : ""}
         >
       </div>
 
       <div class="wd-pct-row">
         <div class="wd-pct-chips" role="group" aria-label="Quick withdrawal percentages" data-heuristic="H7">
-          <button type="button" class="chip" data-wd-pct="0.25">25%</button>
-          <button type="button" class="chip" data-wd-pct="0.5">50%</button>
-          <button type="button" class="chip" data-wd-pct="1">Max</button>
+          <button type="button" class="chip" data-wd-pct="0.25" ${isForeign ? "disabled" : ""}>25%</button>
+          <button type="button" class="chip" data-wd-pct="0.5" ${isForeign ? "disabled" : ""}>50%</button>
+          <button type="button" class="chip" data-wd-pct="1" ${isForeign ? "disabled" : ""}>Max</button>
         </div>
         <span class="text-muted" style="font-size:var(--text-xs);" data-heuristic="H7">
           <span class="kbd">/</span> amount &middot; <span class="kbd">M</span> max
@@ -281,21 +308,7 @@ export function renderAmountStep(container, state, callbacks) {
       </div>
 
       ${
-        isForeign
-          ? `
-            <div class="wd-rate-bar" aria-live="polite" data-heuristic="H1">
-              <span class="wd-rate-bar__left">
-                <span>They get <strong class="num text-accent">PKR ${fmt(q.payoutPKR, "PKR")}</strong></span>
-                <span class="text-muted">&middot; 1 ${escapeHtml(state.walletCode)} = ${fmt(q.rate, "PKR")} PKR</span>
-              </span>
-              ${
-                rateExpired
-                  ? `<button type="button" class="btn btn--secondary btn--sm" data-wd-accept-rate data-heuristic="H5">Accept new rate</button>`
-                  : `<span class="num text-muted" data-wd-lock-countdown>Rate locked &middot; 0:${String(secsLeft).padStart(2, "0")}</span>`
-              }
-            </div>
-          `
-          : q.payoutPKR > 0
+        !isForeign && q.payoutPKR > 0
           ? `
             <div class="wd-rate-bar" aria-live="polite" data-heuristic="H1">
               <span class="wd-rate-bar__left">
@@ -308,7 +321,7 @@ export function renderAmountStep(container, state, callbacks) {
       }
 
       ${
-        !val.valid && val.type !== "empty" && val.type !== "duplicate" && val.type !== "offline"
+        !val.valid && val.type !== "empty" && val.type !== "duplicate" && val.type !== "offline" && val.type !== "unsupported-currency"
           ? `
             <p class="wd-field-err" role="alert" data-heuristic="H9" style="margin-top:10px;">
               <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;margin-top:1px;">
