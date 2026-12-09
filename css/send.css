@@ -599,6 +599,9 @@ html.is-motion-paused .send-step-enter {
   right: 0;
   z-index: 70;
   width: 264px;
+  max-height: min(320px, 50dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   border-radius: var(--radius-md);
   background-color: var(--color-s2);
