@@ -60,6 +60,7 @@ export function renderPreferencesSection(container, mode = "preferences") {
     const shellPatch = {};
     if (typeof patch.hideBalance === "boolean") shellPatch.hideBalance = patch.hideBalance;
     if (patch.defaultWallet) shellPatch.lastWalletCode = patch.defaultWallet;
+    if (patch.displayCurrency) shellPatch.displayCurrency = patch.displayCurrency;
     if (Object.keys(shellPatch).length) store.updatePreferences(shellPatch);
 
     if (typeof patch.pauseAnimations === "boolean") {
