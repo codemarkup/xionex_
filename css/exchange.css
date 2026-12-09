@@ -78,7 +78,12 @@
 
 .ex-slot.is-revealed {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
+}
+
+.ex-slot[data-ex-slot="converter"] {
+  position: relative;
+  z-index: 20;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -594,6 +599,12 @@ body[data-page="exchange"] .app-main {
 
   .ex-card .wallet-picker__menu {
     width: min(264px, calc(100vw - 44px));
+  }
+
+  .ex-card [data-ex-menu="to"] {
+    top: auto;
+    bottom: calc(100% + 6px);
+    max-height: min(280px, 45dvh);
   }
 
   .ex-card--focal .send-continue-wrap {
