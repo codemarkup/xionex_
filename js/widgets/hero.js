@@ -55,14 +55,27 @@
     return first.charAt(0).toUpperCase() + first.slice(1);
   }
 
-  function computeTotalPkr() {
+  function getDisplayCurrency() {
+    const prof = Xionex.store && Xionex.store.getProfile ? Xionex.store.getProfile() : null;
+    const prefs = Xionex.store && Xionex.store.getPreferences ? Xionex.store.getPreferences() : null;
+    const raw =
+      (prof && prof.preferences && prof.preferences.displayCurrency) ||
+      (prefs && prefs.displayCurrency) ||
+      "PKR";
+    const code = String(raw || "PKR").toUpperCase();
+    if (Xionex.currencies && !Xionex.currencies.get(code)) return "PKR";
+    return code;
+  }
+
+  function computeTotalInCurrency(targetCur) {
+    const cur = targetCur || getDisplayCurrency();
     if (!Xionex.store || !Xionex.rates) return 0;
     const wallets = Xionex.store.getWallets();
     return wallets.reduce((sum, w) => {
       const bal = Number(w.balance) || 0;
       if (bal <= 0) return sum;
-      if (w.currency === "PKR") return sum + bal;
-      const rate = Xionex.rates.getRate(w.currency, "PKR") || 0;
+      if (w.currency === cur) return sum + bal;
+      const rate = Xionex.rates.getRate(w.currency, cur) || 0;
       return sum + bal * rate;
     }, 0);
   }
@@ -149,9 +162,10 @@
   /**
    * Builds realistic trailing portfolio points ending at the current total PKR balance.
    */
-  function buildSeries(totalPkr, range) {
+  function buildSeries(totalVal, range, displayCur) {
+    const targetCur = displayCur || getDisplayCurrency();
     const days = range === "30d" ? 30 : 7;
-    const base = Math.max(0, totalPkr);
+    const base = Math.max(0, totalVal);
     const txs = Xionex.store ? Xionex.store.getTransactions() : [];
     const now = Date.now();
     const dayMs = 24 * 60 * 60 * 1000;
@@ -176,15 +190,20 @@
     for (let i = 0; i < days; i += 1) {
       const dayEnd = new Date(now - i * dayMs);
       const dayStartMs = dayEnd.getTime() - dayMs;
-      let pkrTotal = 0;
+      let dayTotal = 0;
       Object.keys(running).forEach((cur) => {
-        const r = Xionex.rates ? Xionex.rates.getRate(cur, "PKR") : cur === "PKR" ? 1 : null;
-        if (r) pkrTotal += Math.max(0, running[cur]) * r;
+        const r =
+          cur === targetCur
+            ? 1
+            : Xionex.rates
+            ? Xionex.rates.getRate(cur, targetCur)
+            : null;
+        if (r) dayTotal += Math.max(0, running[cur]) * r;
       });
       pts.unshift({
         date: dayEnd,
         label: i === 0 ? "Today" : dateFmt.format(dayEnd),
-        value: Number(Math.max(0, pkrTotal).toFixed(2)),
+        value: Number(Math.max(0, dayTotal).toFixed(2)),
       });
 
       // Reverse transactions that happened on this day to estimate previous day's balance
@@ -376,7 +395,8 @@
     let hasAnimatedInitial = false;
     let countRafId = null;
 
-    const animateBalanceCountUp = (intEl, decEl, targetTotal) => {
+    const animateBalanceCountUp = (intEl, decEl, targetTotal, displayCur) => {
+      const cur = displayCur || getDisplayCurrency();
       if (!intEl) return;
       if (countRafId) {
         window.cancelAnimationFrame(countRafId);
@@ -385,7 +405,7 @@
 
       const writeFormatted = (val) => {
         const formatted = Xionex.currencies
-          ? Xionex.currencies.format(val, "PKR")
+          ? Xionex.currencies.format(val, cur)
           : Number(val || 0).toFixed(2);
         const [iPart, dPart] = formatted.split(".");
         intEl.textContent = iPart;
@@ -474,9 +494,10 @@
       const deltaEl = slotEl.querySelector("[data-chart-delta]");
       if (!stage || !svg) return;
 
-      const total = computeTotalPkr();
+      const displayCur = getDisplayCurrency();
+      const total = computeTotalInCurrency(displayCur);
       const hidden = Boolean(Xionex.store && Xionex.store.getPreferences().hideBalance);
-      series = buildSeries(total, range);
+      series = buildSeries(total, range, displayCur);
 
       const W = 560;
       const H = 128;
@@ -520,7 +541,7 @@
       if (srSummary) {
         const formattedEnd = hidden
           ? "hidden"
-          : `PKR ${Xionex.currencies ? Xionex.currencies.format(lastVal, "PKR") : lastVal.toFixed(2)}`;
+          : `${displayCur} ${Xionex.currencies ? Xionex.currencies.format(lastVal, displayCur) : lastVal.toFixed(2)}`;
         srSummary.textContent = `Portfolio ${range} trend: ${isUp ? "up" : "down"} ${Math.abs(pct).toFixed(2)} percent, current total ${formattedEnd}. Use Left and Right arrow keys to inspect individual timestamps.`;
       }
 
@@ -593,8 +614,8 @@
           dotMark.setAttribute("visibility", "visible");
         }
         const valStr = hidden
-          ? "PKR ••••••"
-          : `PKR ${Xionex.currencies ? Xionex.currencies.format(p.value, "PKR") : p.value.toFixed(2)}`;
+          ? `${displayCur} ••••••`
+          : `${displayCur} ${Xionex.currencies ? Xionex.currencies.format(p.value, displayCur) : p.value.toFixed(2)}`;
         if (tip) {
           tip.hidden = false;
           tip.innerHTML = `<span class="portfolio-chart__tooltip-date">${p.label}</span><strong>${valStr}</strong>`;
@@ -650,11 +671,12 @@
 
       const session = Xionex.store ? Xionex.store.getSession() : null;
       const prefs = Xionex.store ? Xionex.store.getPreferences() : { hideBalance: false };
-      const totalPkr = computeTotalPkr();
-      const hasFunds = totalPkr > 0;
+      const displayCur = getDisplayCurrency();
+      const totalDisplay = computeTotalInCurrency(displayCur);
+      const hasFunds = totalDisplay > 0;
       const formatted = Xionex.currencies
-        ? Xionex.currencies.format(totalPkr, "PKR", 2)
-        : totalPkr.toFixed(2);
+        ? Xionex.currencies.format(totalDisplay, displayCur, 2)
+        : totalDisplay.toFixed(2);
       const [intPart, decPart] = formatted.split(".");
 
       const eyeOpen =
@@ -701,14 +723,15 @@
                   type="button"
                   class="help-tip-btn"
                   aria-label="What is total balance?"
-                  data-tooltip="What is this? Combined value of all seven wallets converted into PKR at the live mid-market rate."
+                  data-hero-total-tip
+                  data-tooltip="What is this? Combined value of all seven wallets converted into ${escapeHtml(displayCur)} at the live mid-market rate."
                   data-heuristic="H10"
                 >?</button>
               </div>
 
               <div class="hero-balance__figure-row">
                 <div class="hero-balance__amount-wrap" data-heuristic="H1">
-                  <span class="hero-balance__currency">PKR</span>
+                  <span class="hero-balance__currency" data-hero-currency>${escapeHtml(displayCur)}</span>
                   <div class="hero-balance__amount" aria-live="polite">
                     <span class="hero-balance__int hero-odo" data-hero-int></span>
                     <span class="hero-balance__dec" data-hero-dec></span>
@@ -870,6 +893,15 @@
           xidEl.textContent = latestXid;
         }
       }
+      const curEl = slotEl.querySelector("[data-hero-currency]");
+      if (curEl) curEl.textContent = displayCur;
+      const tipBtn = slotEl.querySelector("[data-hero-total-tip]");
+      if (tipBtn) {
+        tipBtn.setAttribute(
+          "data-tooltip",
+          `What is this? Combined value of all seven wallets converted into ${displayCur} at the live mid-market rate.`
+        );
+      }
       const intEl = slotEl.querySelector("[data-hero-int]");
       const decEl = slotEl.querySelector("[data-hero-dec]");
       const eyeBtn = slotEl.querySelector("[data-hero-eye]");
@@ -888,7 +920,7 @@
         }
         if (decEl) decEl.textContent = "";
       } else {
-        animateBalanceCountUp(intEl, decEl, totalPkr);
+        animateBalanceCountUp(intEl, decEl, totalDisplay, displayCur);
       }
       shouldAnimateOdo = false;
 
