@@ -13,7 +13,7 @@
   const Xionex = (global.Xionex = global.Xionex || {});
   Xionex.widgets = Xionex.widgets || {};
 
-  const WATCH_BASES = ["USD", "AED", "GBP", "SAR", "EUR"];
+  const WATCH_BASES = ["USD", "AED", "GBP", "SAR", "EUR", "CAD"];
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function isMotionOff() {
